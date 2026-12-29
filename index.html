@@ -1516,6 +1516,52 @@ jobs:
     // =========================================================================
     let generatedIconDataUrl = '';
 
+    // SVG fiel al icono adjunto (libro rojo de recetas con gorro de chef, marcapáginas verde/azul y contorno negro)
+    const CHEF_BOOK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <rect x="44" y="28" width="388" height="456" rx="44" fill="#E63946" stroke="#0B0B0B" stroke-width="28"/>
+      <path d="M44 72c0-24.3 19.7-44 44-44h56v456H88c-24.3 0-44-19.7-44-44V72z" fill="#8D181E" stroke="#0B0B0B" stroke-width="28"/>
+      <path d="M312 28h120v120L312 28z" fill="#F9BE4A" stroke="#0B0B0B" stroke-width="24" stroke-linejoin="round"/>
+      <circle cx="342" cy="118" r="28" fill="#E09A1F" stroke="#0B0B0B" stroke-width="22"/>
+      <rect x="432" y="86" width="52" height="46" rx="10" fill="#0EA64B" stroke="#0B0B0B" stroke-width="20"/>
+      <rect x="432" y="168" width="52" height="46" rx="10" fill="#0B99E8" stroke="#0B0B0B" stroke-width="20"/>
+      <path d="M252 104c-46 0-76 32-76 68 0 7 1 14 3 20-34 7-58 36-58 72 0 36 25 65 59 71v58h154v-58c34-6 59-35 59-71 0-36-24-65-58-72 2-6 3-13 3-20 0-36-28-68-74-68z" fill="#EFEFEF" stroke="#0B0B0B" stroke-width="24" stroke-linejoin="round"/>
+      <path d="M198 256c18-16 36-16 54 0 18-16 36-16 54 0" fill="none" stroke="#0B0B0B" stroke-width="20" stroke-linecap="round"/>
+      <rect x="175" y="318" width="154" height="32" rx="8" fill="#D0D3D6" stroke="#0B0B0B" stroke-width="20"/>
+      <line x1="220" y1="286" x2="220" y2="318" stroke="#0B0B0B" stroke-width="20" stroke-linecap="round"/>
+      <line x1="252" y1="286" x2="252" y2="318" stroke="#0B0B0B" stroke-width="20" stroke-linecap="round"/>
+      <line x1="284" y1="286" x2="284" y2="318" stroke="#0B0B0B" stroke-width="20" stroke-linecap="round"/>
+      <line x1="196" y1="386" x2="232" y2="386" stroke="#0B0B0B" stroke-width="22" stroke-linecap="round"/>
+      <line x1="266" y1="386" x2="322" y2="386" stroke="#0B0B0B" stroke-width="22" stroke-linecap="round"/>
+      <path d="M44 416h374c14 0 26 12 26 26v16c0 14-12 26-26 26H88c-24.3 0-44-19.7-44-44v-24z" fill="#EFEFEF" stroke="#0B0B0B" stroke-width="24"/>
+      <line x1="152" y1="450" x2="168" y2="450" stroke="#0B0B0B" stroke-width="20" stroke-linecap="round"/>
+      <line x1="202" y1="450" x2="368" y2="450" stroke="#0B0B0B" stroke-width="20" stroke-linecap="round"/>
+    </svg>`;
+
+    function renderChefBookDataUrl(size = 180) {
+      const svgBlob = new Blob([CHEF_BOOK_SVG], { type: 'image/svg+xml;charset=utf-8' });
+      const svgUrl = URL.createObjectURL(svgBlob);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FDFBF7';
+          ctx.fillRect(0, 0, size, size);
+          const pad = Math.round(size * 0.08);
+          ctx.drawImage(img, pad, pad, size - pad * 2, size - pad * 2);
+          URL.revokeObjectURL(svgUrl);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(svgUrl);
+          resolve(generateAppIconPng(size));
+        };
+        img.src = svgUrl;
+      });
+    }
+
     function generateAppIconPng(size = 180) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -1600,10 +1646,10 @@ jobs:
       };
     }
 
-    function setupIosPwaAssets() {
+    async function setupIosPwaAssets() {
       try {
-        generatedIconDataUrl = generateAppIconPng(180);
-        const icon512 = generateAppIconPng(512);
+        generatedIconDataUrl = await renderChefBookDataUrl(180);
+        const icon512 = await renderChefBookDataUrl(512);
 
         document.getElementById('appleTouchIconLink').href = generatedIconDataUrl;
         document.getElementById('faviconLink').href = generatedIconDataUrl;
@@ -2003,7 +2049,7 @@ jobs:
     async function initApp() {
       try {
         // Configurar PWA iPhone (icono 180x180, manifest, standalone)
-        setupIosPwaAssets();
+        await setupIosPwaAssets();
 
         // Comprobar sesión SHA-256 antes de mostrar el recetario
         await checkExistingSession();
@@ -3315,8 +3361,8 @@ jobs:
       showToast('index.html descargado', 'success');
     }
 
-    function downloadManifestJson() {
-      const icon512 = generateAppIconPng(512);
+    async function downloadManifestJson() {
+      const icon512 = await renderChefBookDataUrl(512);
       const manifestObj = buildManifestObject(icon512);
       downloadBlobFile(JSON.stringify(manifestObj, null, 2), 'manifest.json', 'application/manifest+json');
       showToast('manifest.json descargado', 'success');
