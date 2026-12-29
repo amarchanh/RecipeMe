@@ -1,44 +1,12 @@
 {
   "app": "RecetaVault",
   "version": 1,
-  "updatedAt": "2026-12-29T16:29:23.128Z",
+  "updatedAt": "2026-12-29T16:29:24.813Z",
   "deletedIds": [
     "ig-dhgtypzonhg",
     "rec-1798561136702",
-    "sample-1"
+    "sample-1",
+    "sample-ig-ddb0"
   ],
-  "recipes": [
-    {
-      "id": "sample-ig-ddb0",
-      "isSample": true,
-      "title": "Prueba Reel Instagram Ddb0SNmN253 (pega descripción o comentarios)",
-      "author": "@instagram_reel",
-      "platform": "instagram",
-      "category": "Comida",
-      "url": "https://www.instagram.com/reels/Ddb0SNmN253/",
-      "thumbnail": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
-      "rawText": "Ejemplo de prueba para https://www.instagram.com/reels/Ddb0SNmN253/\n\n- 200g pechuga de pollo\n- 1 aguacate\n- 100g arroz\n- 1 cucharada de aceite de oliva",
-      "servings": 2,
-      "manualKcal": 0,
-      "ingredients": [
-        {
-          "base": "pollo",
-          "detail": "200g pechuga de pollo"
-        },
-        {
-          "base": "aguacate",
-          "detail": "1 aguacate"
-        },
-        {
-          "base": "arroz",
-          "detail": "100g arroz"
-        },
-        {
-          "base": "aceite de oliva",
-          "detail": "1 cucharada de aceite de oliva"
-        }
-      ],
-      "createdAt": 1766613600000
-    }
-  ]
+  "recipes": []
 }
