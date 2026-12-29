@@ -1,8 +1,29 @@
 {
   "app": "RecetaVault",
   "version": 1,
-  "updatedAt": "2026-12-29T13:17:00.000Z",
+  "updatedAt": "2026-12-29T16:18:56.703Z",
+  "deletedIds": [],
   "recipes": [
+    {
+      "id": "rec-1798561136702",
+      "isSample": false,
+      "title": "”🦐🎄 CARPACCIO DE GAMBAS CON ACEITE DE SUS CABEZAS Y MAYONESA DE CURRY ROJO Día",
+      "url": "https://www.instagram.com/reels/DhGTYpZoNHg/",
+      "platform": "instagram",
+      "category": "Comida",
+      "author": "@recetario",
+      "servings": 2,
+      "manualKcal": 0,
+      "thumbnail": "https://scontent.cdninstagram.com/v/t51.82787-15/963106693_18660521701061640_3497446666449205846_n.jpg?stp=cmp1_dst-jpg_e35_s640x640_tt6&_nc_cat=106&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=AMye2WekEUsQ7kNvwEbTqXK&_nc_oc=AdqlrTO1J716oVFGYOw6SNnHkty0-pqZMEWSeUIzjUhRL22Z_Kre__AzyDAdMCXFRzI&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&_nc_gid=Q02bbeOC0bzJTQvnx0zNbA&_nc_ss=70789&_nc_ct=FQQlBhUKLDwVChUOAAAA&oh=00_AQZeL6zjrO0EU1HtoaQi8Gqj_ciHtwbcptWw1a6fnAmCOw&oe=6B397B4E",
+      "rawText": "”🦐🎄 CARPACCIO DE GAMBAS CON ACEITE DE SUS CABEZAS Y MAYONESA DE CURRY ROJO Día 2 de 5: la gamba de Navidad, pero no a la plancha. Carpaccio de gambas con aceite infusionado de sus cabezas y mayonesa de curry rojo. De una gamba se aprovecha todo. Todo. Ingredientes:\n- Gambas\n- Aceite\n- Mayonesa\n- Pasta de curry rojo tailandés\n- Limonada\n- Eneldo Guárdatelo si este año quieres que se acuerden de tu plato. Mañana, el día 3. #Navidad #RecetasNavidad #Carpaccio #Gambas #CurryRojo”.",
+      "ingredients": [
+        {
+          "base": "pasta",
+          "detail": "Pasta de curry rojo tailandés"
+        }
+      ],
+      "createdAt": 1798561136702
+    },
     {
       "id": "sample-1",
       "isSample": true,
@@ -16,14 +37,38 @@
       "servings": 3,
       "manualKcal": 0,
       "ingredients": [
-        { "base": "pasta", "detail": "250g de pasta corta" },
-        { "base": "tomate cherry", "detail": "300g de tomates cherry" },
-        { "base": "queso feta", "detail": "1 bloque de queso feta (200g)" },
-        { "base": "ajo", "detail": "3 dientes de ajo" },
-        { "base": "aceite de oliva", "detail": "Un buen chorro de AOVE" },
-        { "base": "albahaca", "detail": "Albahaca fresca" },
-        { "base": "sal", "detail": "Sal" },
-        { "base": "pimienta", "detail": "Pimienta negra" }
+        {
+          "base": "pasta",
+          "detail": "250g de pasta corta"
+        },
+        {
+          "base": "tomate cherry",
+          "detail": "300g de tomates cherry"
+        },
+        {
+          "base": "queso feta",
+          "detail": "1 bloque de queso feta (200g)"
+        },
+        {
+          "base": "ajo",
+          "detail": "3 dientes de ajo"
+        },
+        {
+          "base": "aceite de oliva",
+          "detail": "Un buen chorro de AOVE"
+        },
+        {
+          "base": "albahaca",
+          "detail": "Albahaca fresca"
+        },
+        {
+          "base": "sal",
+          "detail": "Sal"
+        },
+        {
+          "base": "pimienta",
+          "detail": "Pimienta negra"
+        }
       ],
       "createdAt": 1766700000000
     },
@@ -40,10 +85,22 @@
       "servings": 2,
       "manualKcal": 0,
       "ingredients": [
-        { "base": "pollo", "detail": "200g pechuga de pollo" },
-        { "base": "aguacate", "detail": "1 aguacate" },
-        { "base": "arroz", "detail": "100g arroz" },
-        { "base": "aceite de oliva", "detail": "1 cucharada de aceite de oliva" }
+        {
+          "base": "pollo",
+          "detail": "200g pechuga de pollo"
+        },
+        {
+          "base": "aguacate",
+          "detail": "1 aguacate"
+        },
+        {
+          "base": "arroz",
+          "detail": "100g arroz"
+        },
+        {
+          "base": "aceite de oliva",
+          "detail": "1 cucharada de aceite de oliva"
+        }
       ],
       "createdAt": 1766613600000
     }
