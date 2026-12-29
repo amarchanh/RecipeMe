@@ -291,8 +291,8 @@
             <button type="button" onclick="pasteClipboardIntoUrl()" class="text-xs font-semibold text-terracotta-600">📋 Pegar</button>
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5">
-            <input id="recipeUrlInput" type="url" inputmode="url" placeholder="https://www.instagram.com/reels/DhGTYpZoNHg/" class="flex-1 px-3.5 min-h-[46px] rounded-2xl bg-cream-50 dark:bg-stone-950 border border-cream-200 dark:border-stone-700 text-sm" />
-            <button type="button" onclick="loadInstagramTestReel()" class="px-3.5 min-h-[46px] rounded-2xl bg-cream-100 dark:bg-stone-800 text-xs font-semibold">🎬 Reel prueba</button>
+            <input id="recipeUrlInput" type="url" inputmode="url" onpaste="setTimeout(()=>extractFromUrl(), 80)" placeholder="https://www.instagram.com/reels/Ddb0SNmN253/" class="flex-1 px-3.5 min-h-[46px] rounded-2xl bg-cream-50 dark:bg-stone-950 border border-cream-200 dark:border-stone-700 text-sm" />
+            <button type="button" onclick="loadInstagramTestReel()" class="px-3.5 min-h-[46px] rounded-2xl bg-cream-100 dark:bg-stone-800 text-xs font-semibold">🎬 Probar Ddb0SNmN253</button>
             <button id="extractUrlBtn" type="button" onclick="extractFromUrl()" class="px-5 min-h-[46px] rounded-2xl bg-stone-900 dark:bg-terracotta-500 text-white text-sm font-semibold">
               <span id="extractSpinner" class="hidden">⏳</span> <span id="extractBtnLabel">Extraer Receta</span>
             </button>
@@ -668,20 +668,66 @@ jobs:
     }
 
     const NUTRITION_TABLE_PER_100G = {
-      'aceite de oliva': { kcal: 884, p: 0, c: 0, g: 100, unitGrams: 10 },
+      'aceite de oliva': { kcal: 884, p: 0, c: 0, g: 100, unitGrams: 12 },
+      'mantequilla': { kcal: 717, p: 0.9, c: 0.1, g: 81, unitGrams: 15 },
       'pollo': { kcal: 165, p: 31, c: 0, g: 3.6, unitGrams: 150 },
+      'pavo': { kcal: 135, p: 29, c: 0, g: 1.5, unitGrams: 150 },
+      'ternera': { kcal: 250, p: 26, c: 0, g: 15, unitGrams: 150 },
+      'carne picada': { kcal: 240, p: 20, c: 0, g: 17, unitGrams: 150 },
+      'cerdo': { kcal: 242, p: 27, c: 0, g: 14, unitGrams: 140 },
+      'bacon': { kcal: 541, p: 37, c: 1.4, g: 42, unitGrams: 35 },
+      'jamón': { kcal: 145, p: 21, c: 1, g: 6, unitGrams: 40 },
+      'salmón': { kcal: 208, p: 20, c: 0, g: 13, unitGrams: 150 },
+      'atún': { kcal: 132, p: 28, c: 0, g: 1.3, unitGrams: 80 },
+      'gambas': { kcal: 99, p: 24, c: 0.2, g: 0.3, unitGrams: 100 },
       'huevo': { kcal: 143, p: 12.6, c: 0.7, g: 9.5, unitGrams: 60 },
+      'clara de huevo': { kcal: 52, p: 11, c: 0.7, g: 0.2, unitGrams: 35 },
       'leche': { kcal: 50, p: 3.3, c: 4.8, g: 1.8, unitGrams: 200 },
+      'yogur': { kcal: 61, p: 3.5, c: 4.7, g: 3.3, unitGrams: 125 },
+      'yogur griego': { kcal: 97, p: 9, c: 3.6, g: 5, unitGrams: 125 },
+      'nata': { kcal: 292, p: 2.4, c: 3.2, g: 30, unitGrams: 100 },
+      'queso': { kcal: 350, p: 23, c: 1.5, g: 28, unitGrams: 50 },
       'queso feta': { kcal: 264, p: 14, c: 4.1, g: 21, unitGrams: 100 },
+      'mozzarella': { kcal: 280, p: 22, c: 2.2, g: 21, unitGrams: 80 },
+      'parmesano': { kcal: 431, p: 38, c: 4.1, g: 29, unitGrams: 30 },
+      'queso crema': { kcal: 342, p: 6, c: 4.1, g: 34, unitGrams: 50 },
       'pasta': { kcal: 355, p: 12.5, c: 71, g: 1.5, unitGrams: 90 },
       'arroz': { kcal: 350, p: 7, c: 77, g: 1, unitGrams: 80 },
       'avena': { kcal: 372, p: 13.5, c: 58, g: 7, unitGrams: 60 },
-      'tomate cherry': { kcal: 22, p: 1, c: 3.9, g: 0.2, unitGrams: 150 },
-      'ajo': { kcal: 149, p: 6.4, c: 33, g: 0.5, unitGrams: 6 },
+      'pan': { kcal: 265, p: 9, c: 49, g: 3.2, unitGrams: 60 },
+      'harina': { kcal: 364, p: 10, c: 76, g: 1, unitGrams: 80 },
+      'tortilla de trigo': { kcal: 310, p: 8, c: 52, g: 7, unitGrams: 50 },
+      'patata': { kcal: 77, p: 2, c: 17, g: 0.1, unitGrams: 180 },
+      'boniato': { kcal: 86, p: 1.6, c: 20, g: 0.1, unitGrams: 180 },
+      'garbanzos': { kcal: 164, p: 8.9, c: 27, g: 2.6, unitGrams: 150 },
+      'lentejas': { kcal: 116, p: 9, c: 20, g: 0.4, unitGrams: 150 },
       'aguacate': { kcal: 160, p: 2, c: 8.5, g: 14.7, unitGrams: 140 },
+      'tomate': { kcal: 18, p: 0.9, c: 3.9, g: 0.2, unitGrams: 130 },
+      'tomate cherry': { kcal: 22, p: 1, c: 3.9, g: 0.2, unitGrams: 150 },
+      'tomate frito': { kcal: 78, p: 1.5, c: 11, g: 3, unitGrams: 80 },
+      'cebolla': { kcal: 40, p: 1.1, c: 9.3, g: 0.1, unitGrams: 110 },
+      'ajo': { kcal: 149, p: 6.4, c: 33, g: 0.5, unitGrams: 6 },
+      'pimiento': { kcal: 31, p: 1, c: 6, g: 0.3, unitGrams: 120 },
+      'calabacín': { kcal: 17, p: 1.2, c: 3.1, g: 0.3, unitGrams: 200 },
+      'berenjena': { kcal: 25, p: 1, c: 6, g: 0.2, unitGrams: 200 },
+      'espinacas': { kcal: 23, p: 2.9, c: 3.6, g: 0.4, unitGrams: 80 },
+      'zanahoria': { kcal: 41, p: 0.9, c: 10, g: 0.2, unitGrams: 80 },
+      'champiñones': { kcal: 22, p: 3.1, c: 3.3, g: 0.3, unitGrams: 100 },
+      'brócoli': { kcal: 34, p: 2.8, c: 7, g: 0.4, unitGrams: 150 },
+      'limón': { kcal: 29, p: 1.1, c: 9, g: 0.3, unitGrams: 50 },
+      'plátano': { kcal: 89, p: 1.1, c: 23, g: 0.3, unitGrams: 110 },
+      'manzana': { kcal: 52, p: 0.3, c: 14, g: 0.2, unitGrams: 150 },
+      'chocolate': { kcal: 546, p: 5, c: 61, g: 31, unitGrams: 30 },
+      'cacao': { kcal: 228, p: 20, c: 58, g: 14, unitGrams: 15 },
+      'miel': { kcal: 304, p: 0.3, c: 82, g: 0, unitGrams: 20 },
+      'azúcar': { kcal: 387, p: 0, c: 100, g: 0, unitGrams: 15 },
+      'nueces': { kcal: 654, p: 15, c: 14, g: 65, unitGrams: 25 },
+      'almendras': { kcal: 579, p: 21, c: 22, g: 50, unitGrams: 25 },
+      'salsa de soja': { kcal: 53, p: 8, c: 5, g: 0.1, unitGrams: 15 },
       'sal': { kcal: 0, p: 0, c: 0, g: 0, unitGrams: 2 },
       'pimienta': { kcal: 251, p: 10, c: 64, g: 3.3, unitGrams: 2 },
-      'albahaca': { kcal: 23, p: 3.2, c: 2.7, g: 0.6, unitGrams: 5 }
+      'albahaca': { kcal: 23, p: 3.2, c: 2.7, g: 0.6, unitGrams: 5 },
+      'orégano': { kcal: 265, p: 9, c: 69, g: 4.3, unitGrams: 2 }
     };
 
     function estimateGramsFromDetail(detail, base) {
@@ -727,11 +773,7 @@ jobs:
     }
 
     function loadInstagramTestReel() {
-      document.getElementById('recipeUrlInput').value = 'https://www.instagram.com/reels/DhGTYpZoNHg/';
-      if (!document.getElementById('recipeTitleInput').value.trim()) {
-        document.getElementById('recipeTitleInput').value = 'Receta Reel Instagram (DhGTYpZoNHg)';
-      }
-      document.getElementById('recipeAuthorInput').value = '@instagram_reel';
+      document.getElementById('recipeUrlInput').value = 'https://www.instagram.com/reels/Ddb0SNmN253/';
       extractFromUrl();
     }
 
@@ -793,33 +835,62 @@ jobs:
     }
 
     const CULINARY_SYNONYMS = {
-      'aove': 'aceite de oliva', 'pechuga de pollo': 'pollo', 'tomates cherry': 'tomate cherry',
-      'cherrys': 'tomate cherry', 'huevos': 'huevo', 'dientes de ajo': 'ajo', 'aguacates': 'aguacate', 'pimienta negra': 'pimienta'
+      'aove': 'aceite de oliva', 'aceite': 'aceite de oliva', 'pechuga de pollo': 'pollo', 'muslos de pollo': 'pollo',
+      'tomates cherry': 'tomate cherry', 'cherrys': 'tomate cherry', 'tomates': 'tomate', 'huevos': 'huevo',
+      'claras': 'clara de huevo', 'claras de huevo': 'clara de huevo', 'dientes de ajo': 'ajo', 'diente de ajo': 'ajo',
+      'aguacates': 'aguacate', 'pimienta negra': 'pimienta', 'patatas': 'patata', 'cebollas': 'cebolla',
+      'zanahorias': 'zanahoria', 'pimientos': 'pimiento', 'plátanos': 'plátano', 'champiñón': 'champiñones',
+      'queso rallado': 'queso', 'queso mozzarella': 'mozzarella', 'queso parmesano': 'parmesano', 'soja': 'salsa de soja',
+      'tortillas de trigo': 'tortilla de trigo', 'fajitas': 'tortilla de trigo', 'atun': 'atún', 'salmon': 'salmón',
+      'limon': 'limón', 'platano': 'plátano', 'brocoli': 'brócoli', 'calabacin': 'calabacín', 'oregano': 'orégano'
     };
     const KNOWN_INGREDIENTS = Object.keys(NUTRITION_TABLE_PER_100G).concat(Object.keys(CULINARY_SYNONYMS)).sort((a, b) => b.length - a.length);
 
     function cleanSocialCaption(text) {
-      return (text || '').replace(/^[\d.,KkMm]+\s+likes?,\s*[\d.,KkMm]+\s+comments?\s*-\s*[^:]+:\s*["“]?/i, '').replace(/["”]$/g, '').trim();
+      if (!text) return '';
+      let s = String(text).trim();
+      // Limpia envoltorios típicos de OpenGraph / Microlink en Instagram: '12K likes, 45 comments - user on Date: "Texto"'
+      const igOgMatch = s.match(/^[\d.,KkMm]+\s+likes?,\s*[\d.,KkMm]+\s+comments?\s*-\s*[^:]+:\s*["“]([\s\S]*?)["”]\.?\s*$/i);
+      if (igOgMatch) s = igOgMatch[1];
+      else s = s.replace(/^[\d.,KkMm]+\s+likes?,\s*[\d.,KkMm]+\s+comments?\s*-\s*[^:]+:\s*["“]?/i, '').replace(/["”]$/g, '');
+      return s.replace(/\r\n/g, '\n').trim();
     }
 
     function normalizeBaseIngredient(rawName) {
       const s = (rawName || '').toLowerCase().replace(/#[a-záéíóúñü0-9_]+/gi, '').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
       if (CULINARY_SYNONYMS[s]) return CULINARY_SYNONYMS[s];
       for (const known of KNOWN_INGREDIENTS) {
-        if (new RegExp(`\\b${known.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(s)) return CULINARY_SYNONYMS[known] || known;
+        if (new RegExp(`(^|\\s)${known.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`, 'i').test(s)) return CULINARY_SYNONYMS[known] || known;
       }
-      return s.split(' ').slice(0, 2).join(' ').trim();
+      const stripped = s
+        .replace(/^\d+[.,/]?\d*\s*(g|gr|gramos?|kg|ml|l|cda|cdas|cdta|cucharadas?|cucharaditas?|tazas?|vasos?|unidades?|ud|uds|pizca|chorrito|dientes?|latas?|lonchas?|rebanadas?)?\s*(de\s+)?/i, '')
+        .trim();
+      return stripped.split(' ').slice(0, 3).join(' ').trim();
     }
 
     function extractIngredientsLocal(rawText) {
       const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const map = new Map();
+      let inIngredientsSection = false;
       for (const line of lines) {
-        if (/^(preparaci[oó]n|elaboraci[oó]n|pasos)\b/i.test(line)) break;
+        if (/^(ingredientes?|necesitas|lista de ingredientes)\b/i.test(line)) { inIngredientsSection = true; continue; }
+        if (/^(preparaci[oó]n|elaboraci[oó]n|pasos|paso a paso|instrucciones)\b/i.test(line)) { inIngredientsSection = false; continue; }
+
+        let matchedKnown = false;
         for (const known of KNOWN_INGREDIENTS) {
-          if (new RegExp(`\\b${known.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(line)) {
+          if (new RegExp(`(^|[^\\p{L}])${known.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'iu').test(line)) {
             const base = CULINARY_SYNONYMS[known] || known;
-            if (!map.has(base)) map.set(base, line.replace(/^[-•*▪️🔸🔹👉✅✓]\s*/, ''));
+            const cleanDetail = line.replace(/^[-•*▪️🔸🔹👉✅✓🥄🧀🍅🥩🥚]+\s*/, '').trim();
+            if (!map.has(base)) map.set(base, cleanDetail.length <= 90 ? cleanDetail : known);
+            matchedKnown = true;
+          }
+        }
+        // Si es una línea con viñeta o cantidad clara dentro de ingredientes y no estaba en la tabla, la añadimos igualmente
+        if (!matchedKnown && (/^[-•*▪️🔸🔹👉✅✓]\s+/.test(line) || (inIngredientsSection && /^\d/.test(line)))) {
+          const cleanDetail = line.replace(/^[-•*▪️🔸🔹👉✅✓]+\s*/, '').trim();
+          const base = normalizeBaseIngredient(cleanDetail);
+          if (base && base.length >= 2 && base.length <= 32 && !map.has(base)) {
+            map.set(base, cleanDetail);
           }
         }
       }
@@ -1164,12 +1235,12 @@ jobs:
     function closeImporterSheet() { const m = document.getElementById('importerSheetModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function openSettingsModal() {
       const cfg = getGithubSyncConfig();
-      document.getElementById('ghOwnerInput').value = cfg.owner || '';
-      document.getElementById('ghRepoInput').value = cfg.repo || '';
-      document.getElementById('ghBranchInput').value = cfg.branch || 'main';
-      document.getElementById('ghPathInput').value = cfg.path || 'recipes.json';
-      document.getElementById('ghTokenInput').value = cfg.token || '';
-      document.getElementById('geminiApiKeyInput').value = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+      const ownerEl = document.getElementById('ghOwnerInput'); if (ownerEl) ownerEl.value = cfg.owner || '';
+      const repoEl = document.getElementById('ghRepoInput'); if (repoEl) repoEl.value = cfg.repo || '';
+      const branchEl = document.getElementById('ghBranchInput'); if (branchEl) branchEl.value = cfg.branch || 'main';
+      const pathEl = document.getElementById('ghPathInput'); if (pathEl) pathEl.value = cfg.path || 'recipes.json';
+      const tokenEl = document.getElementById('ghTokenInput'); if (tokenEl) tokenEl.value = cfg.token || '';
+      const gemEl = document.getElementById('geminiApiKeyInput'); if (gemEl) gemEl.value = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
       const m = document.getElementById('settingsModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
     function closeSettingsModal() { const m = document.getElementById('settingsModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
@@ -1189,31 +1260,286 @@ jobs:
       return 'manual';
     }
 
-    async function extractFromUrl() {
-      const url = document.getElementById('recipeUrlInput').value.trim();
-      if (!url) return showToast('Pega un enlace primero', 'warning');
-      const statusMsg = document.getElementById('extractStatusMsg');
-      statusMsg.classList.remove('hidden');
-      statusMsg.textContent = 'Consultando metadatos públicos...';
+    function parseInstagramShortcode(url) {
+      const m = (url || '').match(/instagram\.com\/(?:[^/?#]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+      return m ? m[1] : null;
+    }
+
+    async function fetchWithTimeout(resource, options = {}, timeoutMs = 7000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
-        if (res.ok) {
-          const json = await res.json();
-          const desc = cleanSocialCaption(json?.data?.description || '');
-          if (desc) document.getElementById('rawTextInput').value = desc;
-          if (json?.data?.image?.url) document.getElementById('recipeThumbInput').value = json.data.image.url;
-          if (desc) { runIngredientDetection(false); statusMsg.textContent = '✅ Metadatos extraídos.'; return; }
+        return await fetch(resource, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
+    function parseInstagramEmbedCaptionedHtml(html) {
+      if (!html || typeof html !== 'string') return null;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      let caption = '';
+      let author = '';
+      let thumbnail = '';
+
+      const userEl = doc.querySelector('.UsernameText') || doc.querySelector('.CaptionUsername') || doc.querySelector('.HeaderText a');
+      if (userEl && userEl.textContent.trim()) {
+        const u = userEl.textContent.trim().replace(/^@/, '');
+        if (u) author = '@' + u;
+      }
+
+      const imgEl = doc.querySelector('img.EmbeddedMediaImage') || doc.querySelector('.EmbeddedMedia img');
+      if (imgEl && imgEl.getAttribute('src')) thumbnail = imgEl.getAttribute('src');
+      if (!thumbnail) {
+        const ogImg = doc.querySelector('meta[property="og:image"]');
+        if (ogImg?.content) thumbnail = ogImg.content;
+      }
+
+      const capEl = doc.querySelector('.Caption');
+      if (capEl) {
+        const clone = capEl.cloneNode(true);
+        clone.querySelectorAll('.CaptionUsername, .CaptionComments').forEach(n => n.remove());
+        clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+        caption = clone.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      }
+
+      if (!caption) {
+        // Fallback: buscar caption serializado en JSON incrustado de Instagram Embed
+        const jsonCapMatch = html.match(/"caption"\s*:\s*"((?:\\.|[^"\\])*)"/) ||
+                             html.match(/"edge_media_to_caption"\s*:\s*\{\s*"edges"\s*:\s*\[\s*\{\s*"node"\s*:\s*\{\s*"text"\s*:\s*"((?:\\.|[^"\\])*)"/);
+        if (jsonCapMatch && jsonCapMatch[1]) {
+          try { caption = JSON.parse(`"${jsonCapMatch[1]}"`).trim(); } catch (_) {}
         }
-      } catch (_) {}
-      statusMsg.textContent = 'ℹ️ Pega la descripción o comentario en el paso 2.';
+      }
+
+      if (!caption) {
+        const ogDesc = doc.querySelector('meta[property="og:description"]')?.content || '';
+        const cleaned = cleanSocialCaption(ogDesc);
+        if (cleaned && !/create an account or log in to instagram/i.test(cleaned)) caption = cleaned;
+      }
+
+      if (!caption && !thumbnail && !author) return null;
+      return { caption, author, thumbnail };
+    }
+
+    function deriveTitleFromCaption(caption, platform, shortcode) {
+      const lines = (caption || '')
+        .split(/\r?\n/)
+        .map(l => l.replace(/#[a-záéíóúñü0-9_]+/gi, '').replace(/^[-•*▪️🔸🔹👉✅✓]+\s*/, '').trim())
+        .filter(Boolean);
+      if (lines.length > 0 && lines[0].length >= 3) {
+        return lines[0].slice(0, 85);
+      }
+      if (platform === 'instagram') return `Receta Reel Instagram${shortcode ? ' (' + shortcode + ')' : ''}`;
+      if (platform === 'tiktok') return 'Receta de TikTok';
+      return 'Nueva receta guardada';
+    }
+
+    async function extractFromUrl() {
+      const urlInput = document.getElementById('recipeUrlInput');
+      const rawUrl = urlInput.value.trim();
+      if (!rawUrl) return showToast('Pega un enlace primero', 'warning');
+
+      const statusMsg = document.getElementById('extractStatusMsg');
+      const spinner = document.getElementById('extractSpinner');
+      const btnLabel = document.getElementById('extractBtnLabel');
+      const extractBtn = document.getElementById('extractUrlBtn');
+
+      statusMsg.classList.remove('hidden');
+      statusMsg.textContent = 'Extrayendo descripción e ingredientes automáticamente...';
+      spinner.classList.remove('hidden');
+      btnLabel.textContent = 'Extrayendo...';
+      extractBtn.disabled = true;
+
+      const platform = detectPlatformFromUrl(rawUrl);
+      const shortcode = platform === 'instagram' ? parseInstagramShortcode(rawUrl) : null;
+      const canonicalUrl = shortcode ? `https://www.instagram.com/reel/${shortcode}/` : rawUrl;
+
+      let extractedCaption = '';
+      let extractedAuthor = '';
+      let extractedThumb = '';
+      let extractedTitle = '';
+      let sourceUsed = '';
+
+      try {
+        // 1) TikTok oEmbed oficial (devuelve la descripción completa en `title`)
+        if (platform === 'tiktok') {
+          try {
+            const ttRes = await fetchWithTimeout(`https://www.tiktok.com/oembed?url=${encodeURIComponent(rawUrl)}`, {}, 6500);
+            if (ttRes.ok) {
+              const tt = await ttRes.json();
+              if (tt.title) extractedCaption = cleanSocialCaption(tt.title);
+              if (tt.author_name) extractedAuthor = '@' + tt.author_name.replace(/^@/, '');
+              if (tt.thumbnail_url) extractedThumb = tt.thumbnail_url;
+              if (extractedCaption) sourceUsed = 'TikTok oEmbed';
+            }
+          } catch (_) {}
+        }
+
+        // 2) Instagram Embed Captioned HTML público (/p/{shortcode}/embed/captioned/) vía proxies CORS
+        if (shortcode && !extractedCaption) {
+          const embedCaptionedUrl = `https://www.instagram.com/p/${shortcode}/embed/captioned/`;
+          const proxyAttempts = [
+            {
+              name: 'IG Captioned (AllOrigins)',
+              url: `https://api.allorigins.win/get?url=${encodeURIComponent(embedCaptionedUrl)}`,
+              extractHtml: async (res) => { const j = await res.json(); return j?.contents || ''; }
+            },
+            {
+              name: 'IG Captioned (CodeTabs)',
+              url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(embedCaptionedUrl)}`,
+              extractHtml: async (res) => await res.text()
+            },
+            {
+              name: 'IG Captioned (CorsProxy)',
+              url: `https://corsproxy.io/?${encodeURIComponent(embedCaptionedUrl)}`,
+              extractHtml: async (res) => await res.text()
+            }
+          ];
+
+          for (const proxy of proxyAttempts) {
+            try {
+              const pRes = await fetchWithTimeout(proxy.url, {}, 6500);
+              if (!pRes.ok) continue;
+              const html = await proxy.extractHtml(pRes);
+              const parsed = parseInstagramEmbedCaptionedHtml(html);
+              if (parsed) {
+                if (parsed.author && !extractedAuthor) extractedAuthor = parsed.author;
+                if (parsed.thumbnail && !extractedThumb) extractedThumb = parsed.thumbnail;
+                if (parsed.caption) {
+                  extractedCaption = parsed.caption;
+                  sourceUsed = proxy.name;
+                  break;
+                }
+              }
+            } catch (_) {}
+          }
+        }
+
+        // 3) Microlink OpenGraph sobre la URL canónica (/reel/ singular funciona mejor que /reels/)
+        if (!extractedCaption) {
+          try {
+            const mlRes = await fetchWithTimeout(`https://api.microlink.io/?url=${encodeURIComponent(canonicalUrl)}`, {}, 6500);
+            if (mlRes.ok) {
+              const json = await mlRes.json();
+              const rawDesc = json?.data?.description || '';
+              const authorMatch = rawDesc.match(/-\s*([A-Za-z0-9._]+)\s+on\s+/i);
+              if (authorMatch && !extractedAuthor) extractedAuthor = '@' + authorMatch[1];
+              if (json?.data?.author && !extractedAuthor) extractedAuthor = '@' + String(json.data.author).replace(/^@/, '');
+              if (json?.data?.image?.url && !extractedThumb) extractedThumb = json.data.image.url;
+              const cleanDesc = cleanSocialCaption(rawDesc);
+              if (cleanDesc && !/create an account or log in to instagram|instagram photos and videos/i.test(cleanDesc)) {
+                extractedCaption = cleanDesc;
+                sourceUsed = 'Microlink OG';
+              }
+              if (json?.data?.title && !/instagram/i.test(json.data.title)) {
+                extractedTitle = cleanSocialCaption(json.data.title).slice(0, 85);
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 4) Jina Reader sobre el embed captioned como último respaldo de texto
+        if (shortcode && !extractedCaption) {
+          try {
+            const jinaUrl = `https://r.jina.ai/https://www.instagram.com/p/${shortcode}/embed/captioned/`;
+            const jRes = await fetchWithTimeout(jinaUrl, { headers: { Accept: 'text/plain' } }, 7000);
+            if (jRes.ok) {
+              const txt = await jRes.text();
+              const mdIdx = txt.indexOf('Markdown Content:');
+              let body = mdIdx !== -1 ? txt.slice(mdIdx + 'Markdown Content:'.length).trim() : txt.trim();
+              body = body
+                .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+                .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+                .replace(/View all \d+ comments/gi, '')
+                .replace(/Add a comment\.\.\./gi, '')
+                .replace(/Watch on Instagram/gi, '')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+              if (body && body.length > 20 && !/log in to instagram/i.test(body)) {
+                extractedCaption = body;
+                sourceUsed = 'Jina Reader';
+              }
+            }
+          } catch (_) {}
+        }
+
+        // Rellenar campos del formulario con lo obtenido (y valores por defecto seguros para poder guardar siempre)
+        if (extractedCaption) {
+          document.getElementById('rawTextInput').value = extractedCaption;
+        }
+        if (extractedThumb) {
+          document.getElementById('recipeThumbInput').value = extractedThumb;
+        }
+        if (extractedAuthor) {
+          document.getElementById('recipeAuthorInput').value = extractedAuthor;
+        } else if (!document.getElementById('recipeAuthorInput').value.trim()) {
+          document.getElementById('recipeAuthorInput').value = platform === 'instagram' ? '@instagram' : platform === 'tiktok' ? '@tiktok' : '@recetario';
+        }
+
+        const autoTitle = extractedTitle || deriveTitleFromCaption(extractedCaption, platform, shortcode);
+        if (!document.getElementById('recipeTitleInput').value.trim() || document.getElementById('recipeTitleInput').value.startsWith('Receta Reel Instagram')) {
+          document.getElementById('recipeTitleInput').value = autoTitle;
+        }
+
+        // Si el usuario configuró Gemini API Key y hay texto, enriquecer ingredientes con IA opcionalmente
+        const geminiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+        if (extractedCaption) {
+          await runIngredientDetection(Boolean(geminiKey));
+          statusMsg.textContent = `✅ Descripción e ingredientes extraídos automáticamente (${sourceUsed} · ${state.draftIngredients.length} ing.). Ya puedes pulsar Guardar.`;
+          showToast('Descripción extraída automáticamente', 'success');
+        } else {
+          statusMsg.textContent = '⚠️ Instagram ocultó el texto público de este Reel (cuenta privada o restricción), pero ya hemos rellenado el título para que puedas pulsar Guardar directamente o pegar los ingredientes si los tienes.';
+          showToast('Enlace listo para guardar', 'info');
+        }
+      } finally {
+        spinner.classList.add('hidden');
+        btnLabel.textContent = 'Extraer Receta';
+        extractBtn.disabled = false;
+      }
     }
 
     function scheduleAutoDetect() { clearTimeout(state.autoDetectTimer); state.autoDetectTimer = setTimeout(() => runIngredientDetection(false), 350); }
-    function runIngredientDetection() {
+    async function runIngredientDetection(useAi = false) {
       const rawText = document.getElementById('rawTextInput').value.trim();
+      const geminiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+
+      if (useAi && geminiKey && rawText) {
+        try {
+          const gemRes = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Extrae el título corto de la receta y la lista de ingredientes en español del siguiente texto de red social. Responde SOLO JSON válido con formato {"title":"...","ingredients":[{"base":"nombre singular normalizado","detail":"cantidad y detalle"}]}.\n\nTexto:\n${rawText}`
+                }]
+              }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }, 9000);
+          if (gemRes.ok) {
+            const gemJson = await gemRes.json();
+            const txt = gemJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parsed = JSON.parse(txt);
+            if (Array.isArray(parsed.ingredients) && parsed.ingredients.length > 0) {
+              state.draftIngredients = parsed.ingredients.map(i => ({
+                base: normalizeBaseIngredient(i.base || i.detail) || String(i.base || '').toLowerCase(),
+                detail: i.detail || i.base
+              }));
+              if (parsed.title && !document.getElementById('recipeTitleInput').value.trim()) {
+                document.getElementById('recipeTitleInput').value = parsed.title.slice(0, 85);
+              }
+              renderDraftIngredients(); renderDraftNutritionPreview();
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
       state.draftIngredients = extractIngredientsLocal(rawText);
       if (!document.getElementById('recipeTitleInput').value.trim() && rawText) {
-        document.getElementById('recipeTitleInput').value = rawText.split(/\r?\n/)[0].slice(0, 80);
+        document.getElementById('recipeTitleInput').value = deriveTitleFromCaption(rawText, detectPlatformFromUrl(document.getElementById('recipeUrlInput').value), null);
       }
       renderDraftIngredients(); renderDraftNutritionPreview();
     }
@@ -1257,18 +1583,23 @@ jobs:
     }
 
     function saveRecipeFromForm() {
-      const title = document.getElementById('recipeTitleInput').value.trim();
       const url = document.getElementById('recipeUrlInput').value.trim();
       const rawText = document.getElementById('rawTextInput').value.trim();
+      const platform = detectPlatformFromUrl(url);
+      const shortcode = platform === 'instagram' ? parseInstagramShortcode(url) : null;
+      let title = document.getElementById('recipeTitleInput').value.trim();
+      if (!title) {
+        if (!url && !rawText) return showToast('Pega un enlace o escribe una receta primero', 'warning');
+        title = deriveTitleFromCaption(rawText, platform, shortcode);
+        document.getElementById('recipeTitleInput').value = title;
+      }
       const category = document.getElementById('recipeCategoryInput').value;
-      const author = document.getElementById('recipeAuthorInput').value.trim() || '@recetario';
+      const author = document.getElementById('recipeAuthorInput').value.trim() || (platform === 'instagram' ? '@instagram' : platform === 'tiktok' ? '@tiktok' : '@recetario');
       const servings = Math.max(1, Number(document.getElementById('recipeServingsInput').value) || 2);
       const manualKcal = Math.max(0, Number(document.getElementById('recipeManualKcalInput').value) || 0);
       const thumbnail = document.getElementById('recipeThumbInput').value.trim();
       const editingId = document.getElementById('editingRecipeId').value;
-      if (!title) return showToast('Escribe un título', 'warning');
       if (!state.draftIngredients.length && rawText) state.draftIngredients = extractIngredientsLocal(rawText);
-      const platform = detectPlatformFromUrl(url);
       if (editingId) {
         const idx = state.recipes.findIndex(r => r.id === editingId);
         if (idx !== -1) state.recipes[idx] = { ...state.recipes[idx], title, url, platform, category, author, servings, manualKcal, thumbnail, rawText, ingredients: [...state.draftIngredients], isSample: false };
@@ -1455,12 +1786,13 @@ jobs:
     function removeSampleRecipes() { state.recipes = state.recipes.filter(r => !r.isSample); persistRecipes(true); renderIngredientsCloud(); renderRecipesGrid(); }
     function saveGeminiKey() { localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, document.getElementById('geminiApiKeyInput').value.trim()); showToast('API Key guardada', 'success'); }
     function saveGithubSyncConfig() {
-      const tokenVal = (document.getElementById('ghTokenInput').value || '').trim();
+      const existing = getGithubSyncConfig();
+      const tokenVal = (document.getElementById('ghTokenInput')?.value || '').trim();
       const cfg = {
-        owner: (document.getElementById('ghOwnerInput').value || '').trim() || 'amarchanh',
-        repo: (document.getElementById('ghRepoInput').value || '').trim() || 'RecipeMe',
-        branch: (document.getElementById('ghBranchInput').value || '').trim() || 'main',
-        path: (document.getElementById('ghPathInput').value || '').trim() || 'recipes.json',
+        owner: (document.getElementById('ghOwnerInput')?.value || '').trim() || existing.owner || 'amarchanh',
+        repo: (document.getElementById('ghRepoInput')?.value || '').trim() || existing.repo || 'RecipeMe',
+        branch: (document.getElementById('ghBranchInput')?.value || '').trim() || existing.branch || 'main',
+        path: (document.getElementById('ghPathInput')?.value || '').trim() || existing.path || 'recipes.json',
         token: tokenVal
       };
       localStorage.removeItem(STORAGE_KEYS.TOKEN_INVALID);
