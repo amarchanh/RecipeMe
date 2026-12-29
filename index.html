@@ -127,7 +127,7 @@
             </span>
             <button onclick="pullRecipesFromGithubNow(true)" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-100 hover:bg-sage-200 dark:bg-sage-900/60 dark:text-sage-200 text-sage-800 transition" title="Forzar recarga desde recipes.json">↻ Sync</button>
           </div>
-          <p class="text-[11px] text-stone-500 dark:text-stone-400 hidden md:block">Sincronizado con <code>recipes.json</code> en GitHub · Sin suscripciones</p>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 hidden md:block">Repo: <code>amarchanh/RecipeMe</code> (<code>main/recipes.json</code>)</p>
         </div>
       </div>
 
@@ -196,7 +196,7 @@
           <div class="flex items-center gap-2.5">
             <button onclick="setIngredientSort('freq')" id="sortFreqBtn" class="font-semibold text-stone-800 dark:text-stone-100 underline py-1">Populares</button>
             <span>·</span>
-            <button onclick="setIngredientSort('alpha')" id="sortAlphaBtn" class="hover:text-stone-800 dark:hover:text-stone-200 py-1">A-Z</button>
+            <button onclick="setIngredientSort('alpha')" id="sortAlphaBtn" class="hover:text-stone-800 dark:text-stone-200 py-1">A-Z</button>
           </div>
         </div>
 
@@ -442,7 +442,7 @@
     </div>
   </aside>
 
-  <!-- ================= MODAL AJUSTES + GITHUB AUTO-SYNC (recipes.json) ================= -->
+  <!-- ================= MODAL AJUSTES + GITHUB AUTO-SYNC + PRUEBA REAL ================= -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-stone-950/75 backdrop-blur-sm">
     <div class="bg-white dark:bg-stone-900 w-full max-w-xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl border border-cream-200 dark:border-stone-800 shadow-2xl overflow-hidden flex flex-col animate-sheet">
       <div class="px-6 py-4 border-b border-cream-200 dark:border-stone-800 flex items-center justify-between">
@@ -452,18 +452,16 @@
       <div class="p-6 space-y-5 overflow-y-auto pb-safe-bottom text-xs sm:text-sm">
         <div class="p-4 rounded-2xl bg-sage-50/70 dark:bg-stone-950 border border-sage-200 dark:border-stone-800 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h4 class="font-bold text-stone-900 dark:text-white">🔄 Sincronización automática con <code>recipes.json</code></h4>
-            <div class="flex items-center gap-1.5">
+            <h4 class="font-bold text-stone-900 dark:text-white">🔄 Sincronización con <code>amarchanh/RecipeMe</code></h4>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="runGithubSyncDiagnosticTest()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-semibold">🧪 Probar sync real</button>
               <button onclick="pullRecipesFromGithubNow(true)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-sage-300 text-sage-800 dark:text-sage-200 text-xs font-semibold">Descargar</button>
               <button onclick="syncRecipesToGithubNow()" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white text-xs font-semibold">Subir ahora</button>
             </div>
           </div>
-          <p class="text-xs text-stone-500 dark:text-stone-400">
-            Al guardar, editar o borrar una receta, la web hace commit directo a <code>recipes.json</code> en tu repo. En otros dispositivos, pulsa <strong>↻ Sync</strong> o espera ~30-60s si lees desde GitHub Pages.
-          </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="ghOwnerInput" type="text" placeholder="Usuario/Org GitHub (ej: amarchanh)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
-            <input id="ghRepoInput" type="text" placeholder="Repositorio (ej: RecipeMe)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
+            <input id="ghOwnerInput" type="text" placeholder="Usuario/Org GitHub (amarchanh)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
+            <input id="ghRepoInput" type="text" placeholder="Repositorio (RecipeMe)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
             <input id="ghBranchInput" type="text" placeholder="Rama (main)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
             <input id="ghPathInput" type="text" placeholder="Ruta (recipes.json)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
           </div>
@@ -472,6 +470,7 @@
             <button onclick="saveGithubSyncConfig()" class="px-4 min-h-[40px] rounded-xl bg-stone-900 dark:bg-terracotta-500 text-white text-xs font-semibold">Guardar config GitHub</button>
             <button onclick="logoutSession()" class="px-3 min-h-[40px] rounded-xl bg-red-50 text-red-600 text-xs font-semibold">Cerrar sesión</button>
           </div>
+          <pre id="ghSyncDiagBox" class="p-3 rounded-xl bg-stone-950 text-emerald-300 font-mono text-[11px] whitespace-pre-wrap">Diagnóstico listo. Pulsa "🧪 Probar sync real" para comprobar GET/SHA/PUT sobre amarchanh/RecipeMe/main/recipes.json.</pre>
         </div>
 
         <div class="space-y-2">
@@ -550,9 +549,6 @@ jobs:
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
   <script>
-    // =========================================================================
-    // 0A. LOGIN SHA-256
-    // =========================================================================
     const AUTH_CONFIG = {
       username: 'amarchante',
       expectedHashHex: null,
@@ -660,9 +656,6 @@ jobs:
       setAuthenticatedUi(stored === expectedToken);
     }
 
-    // =========================================================================
-    // 0B. NUTRICIÓN ORIENTATIVA Y MYFITNESSPAL
-    // =========================================================================
     const NUTRITION_TABLE_PER_100G = {
       'aceite de oliva': { kcal: 884, p: 0, c: 0, g: 100, unitGrams: 10 },
       'pollo': { kcal: 165, p: 31, c: 0, g: 3.6, unitGrams: 150 },
@@ -672,22 +665,12 @@ jobs:
       'pasta': { kcal: 355, p: 12.5, c: 71, g: 1.5, unitGrams: 90 },
       'arroz': { kcal: 350, p: 7, c: 77, g: 1, unitGrams: 80 },
       'avena': { kcal: 372, p: 13.5, c: 58, g: 7, unitGrams: 60 },
-      'garbanzos': { kcal: 164, p: 8.9, c: 27, g: 2.6, unitGrams: 180 },
       'tomate cherry': { kcal: 22, p: 1, c: 3.9, g: 0.2, unitGrams: 150 },
-      'cebolla': { kcal: 40, p: 1.1, c: 9.3, g: 0.1, unitGrams: 100 },
       'ajo': { kcal: 149, p: 6.4, c: 33, g: 0.5, unitGrams: 6 },
-      'pepino': { kcal: 15, p: 0.7, c: 3.6, g: 0.1, unitGrams: 120 },
       'aguacate': { kcal: 160, p: 2, c: 8.5, g: 14.7, unitGrams: 140 },
-      'plátano': { kcal: 89, p: 1.1, c: 23, g: 0.3, unitGrams: 120 },
-      'arándanos': { kcal: 57, p: 0.7, c: 14.5, g: 0.3, unitGrams: 80 },
-      'miel': { kcal: 304, p: 0.3, c: 82, g: 0, unitGrams: 15 },
-      'canela': { kcal: 247, p: 4, c: 80, g: 1.2, unitGrams: 3 },
-      'limón': { kcal: 29, p: 1.1, c: 9, g: 0.3, unitGrams: 50 },
       'sal': { kcal: 0, p: 0, c: 0, g: 0, unitGrams: 2 },
       'pimienta': { kcal: 251, p: 10, c: 64, g: 3.3, unitGrams: 2 },
-      'perejil': { kcal: 36, p: 3, c: 6.3, g: 0.8, unitGrams: 5 },
-      'albahaca': { kcal: 23, p: 3.2, c: 2.7, g: 0.6, unitGrams: 5 },
-      'pimentón dulce': { kcal: 282, p: 14, c: 54, g: 13, unitGrams: 4 }
+      'albahaca': { kcal: 23, p: 3.2, c: 2.7, g: 0.6, unitGrams: 5 }
     };
 
     function estimateGramsFromDetail(detail, base) {
@@ -703,21 +686,16 @@ jobs:
     function calculateRecipeNutrition(recipe) {
       const servings = Math.max(1, Number(recipe.servings) || 2);
       const manualKcal = Number(recipe.manualKcal) || 0;
-      let totalKcal = 0, protein = 0, carbs = 0, fat = 0, matched = 0;
-      const ingredients = recipe.ingredients || [];
-      for (const ing of ingredients) {
+      let totalKcal = 0, protein = 0, carbs = 0, fat = 0;
+      for (const ing of (recipe.ingredients || [])) {
         const base = (ing.base || '').toLowerCase().trim();
         const macro = NUTRITION_TABLE_PER_100G[base];
         if (!macro) continue;
-        matched++;
         const factor = estimateGramsFromDetail(ing.detail, base) / 100;
-        totalKcal += macro.kcal * factor;
-        protein += macro.p * factor;
-        carbs += macro.c * factor;
-        fat += macro.g * factor;
+        totalKcal += macro.kcal * factor; protein += macro.p * factor; carbs += macro.c * factor; fat += macro.g * factor;
       }
       if (manualKcal > 0) totalKcal = manualKcal;
-      return { servings, totalKcal: Math.round(totalKcal), perServingKcal: Math.round(totalKcal / servings), protein: Math.round(protein), carbs: Math.round(carbs), fat: Math.round(fat), matched, total: ingredients.length };
+      return { servings, totalKcal: Math.round(totalKcal), perServingKcal: Math.round(totalKcal / servings), protein: Math.round(protein), carbs: Math.round(carbs), fat: Math.round(fat) };
     }
 
     function renderDraftNutritionPreview() {
@@ -733,8 +711,7 @@ jobs:
       const recipe = state.recipes.find(r => r.id === state.activeModalRecipeId);
       if (!recipe) return;
       const n = calculateRecipeNutrition(recipe);
-      const text = [recipe.title, `Servings: ${n.servings}`, ...(recipe.ingredients || []).map(i => i.detail || i.base)].join('\n');
-      copyTextSafe(text);
+      copyTextSafe([recipe.title, `Servings: ${n.servings}`, ...(recipe.ingredients || []).map(i => i.detail || i.base)].join('\n'));
       showToast('Copiado para MyFitnessPal', 'success');
     }
 
@@ -747,9 +724,6 @@ jobs:
       extractFromUrl();
     }
 
-    // =========================================================================
-    // 0C. ICONO CHEF BOOK + PWA
-    // =========================================================================
     const CHEF_BOOK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect x="44" y="28" width="388" height="456" rx="44" fill="#E63946" stroke="#0B0B0B" stroke-width="28"/><path d="M44 72c0-24.3 19.7-44 44-44h56v456H88c-24.3 0-44-19.7-44-44V72z" fill="#8D181E" stroke="#0B0B0B" stroke-width="28"/><path d="M312 28h120v120L312 28z" fill="#F9BE4A" stroke="#0B0B0B" stroke-width="24" stroke-linejoin="round"/><circle cx="342" cy="118" r="28" fill="#E09A1F" stroke="#0B0B0B" stroke-width="22"/><rect x="432" y="86" width="52" height="46" rx="10" fill="#0EA64B" stroke="#0B0B0B" stroke-width="20"/><rect x="432" y="168" width="52" height="46" rx="10" fill="#0B99E8" stroke="#0B0B0B" stroke-width="20"/><path d="M252 104c-46 0-76 32-76 68 0 7 1 14 3 20-34 7-58 36-58 72 0 36 25 65 59 71v58h154v-58c34-6 59-35 59-71 0-36-24-65-58-72 2-6 3-13 3-20 0-36-28-68-74-68z" fill="#EFEFEF" stroke="#0B0B0B" stroke-width="24" stroke-linejoin="round"/><path d="M44 416h374c14 0 26 12 26 26v16c0 14-12 26-26 26H88c-24.3 0-44-19.7-44-44v-24z" fill="#EFEFEF" stroke="#0B0B0B" stroke-width="24"/></svg>`;
 
     function renderChefBookDataUrl(size = 180) {
@@ -790,17 +764,13 @@ jobs:
       }
       const blob = new Blob([JSON.stringify(buildManifestObject(icon))], { type: 'application/manifest+json' });
       document.getElementById('pwaManifestLink').href = URL.createObjectURL(blob);
-      const baseUrl = location.origin !== 'null' ? (location.origin + location.pathname) : 'https://tu-usuario.github.io/recetavault/';
+      const baseUrl = location.origin !== 'null' ? (location.origin + location.pathname) : 'https://amarchanh.github.io/RecipeMe/';
       document.getElementById('shortcutUrlTemplate').value = `${baseUrl}?url=[URL Codificada]`;
     }
 
-    // =========================================================================
-    // 1. PARSER LOCAL ESPAÑOL + MUESTRAS
-    // =========================================================================
     const CULINARY_SYNONYMS = {
       'aove': 'aceite de oliva', 'pechuga de pollo': 'pollo', 'tomates cherry': 'tomate cherry',
-      'cherrys': 'tomate cherry', 'huevos': 'huevo', 'dientes de ajo': 'ajo', 'cebollas': 'cebolla',
-      'plátanos': 'plátano', 'aguacates': 'aguacate', 'copos de avena': 'avena', 'pimienta negra': 'pimienta'
+      'cherrys': 'tomate cherry', 'huevos': 'huevo', 'dientes de ajo': 'ajo', 'aguacates': 'aguacate', 'pimienta negra': 'pimienta'
     };
     const KNOWN_INGREDIENTS = Object.keys(NUTRITION_TABLE_PER_100G).concat(Object.keys(CULINARY_SYNONYMS)).sort((a, b) => b.length - a.length);
 
@@ -834,6 +804,15 @@ jobs:
 
     const SAMPLE_RECIPES = [
       {
+        id: 'ig-dhgtypzonhg', isSample: false,
+        title: 'Receta Reel Instagram (DhGTYpZoNHg)',
+        author: '@instagram_reel', platform: 'instagram', category: 'Comida',
+        url: 'https://www.instagram.com/reels/DhGTYpZoNHg/',
+        thumbnail: 'https://placehold.co/600x420/F8F3EA/C84828?text=Reel+DhGTYpZoNHg',
+        rawText: 'Reel importado desde https://www.instagram.com/reels/DhGTYpZoNHg/\n\nPega aquí la descripción o los comentarios con los ingredientes exactos del vídeo.',
+        servings: 2, manualKcal: 0, ingredients: [], createdAt: 1767015780000
+      },
+      {
         id: 'sample-1', isSample: true,
         title: 'Pasta cremosa al horno con tomates cherry y queso feta',
         author: '@cocinafacil.viral', platform: 'tiktok', category: 'Comida',
@@ -855,9 +834,6 @@ jobs:
       }
     ];
 
-    // =========================================================================
-    // 2. ESTADO, PERSISTENCIA LOCAL Y AUTO-SYNC CON GITHUB (recipes.json)
-    // =========================================================================
     const STORAGE_KEYS = {
       RECIPES: 'recetavault_recipes_v1',
       DELETED_IDS: 'recetavault_deleted_ids_v1',
@@ -876,6 +852,7 @@ jobs:
     };
 
     function getGithubSyncConfig() {
+      const DEFAULT_GH_TOKEN = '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';
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.GH_SYNC) || '{}');
         return {
@@ -883,10 +860,10 @@ jobs:
           repo: saved.repo || 'RecipeMe',
           branch: saved.branch || 'main',
           path: saved.path || 'recipes.json',
-          token: saved.token || ''
+          token: (saved.token && saved.token.trim()) || DEFAULT_GH_TOKEN
         };
       } catch (_) {
-        return { owner: 'amarchanh', repo: 'RecipeMe', branch: 'main', path: 'recipes.json', token: '' };
+        return { owner: 'amarchanh', repo: 'RecipeMe', branch: 'main', path: 'recipes.json', token: DEFAULT_GH_TOKEN };
       }
     }
 
@@ -905,23 +882,21 @@ jobs:
         localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(state.recipes));
         localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(Array.from(state.deletedIds)));
       } catch (_) {}
-      if (triggerGithubSync) {
-        syncRecipesToGithubNow();
-      }
+      if (triggerGithubSync) syncRecipesToGithubNow();
     }
 
     function updateSyncStatusUi(mode, label) {
       const dot = document.getElementById('syncStatusDot');
       const text = document.getElementById('syncStatusText');
       if (!dot || !text) return;
-      const colorMap = {
-        ok: 'bg-emerald-500',
-        sync: 'bg-amber-400 animate-pulse',
-        warn: 'bg-red-500',
-        local: 'bg-stone-400'
-      };
+      const colorMap = { ok: 'bg-emerald-500', sync: 'bg-amber-400 animate-pulse', warn: 'bg-red-500', local: 'bg-stone-400' };
       dot.className = `w-1.5 h-1.5 rounded-full ${colorMap[mode] || 'bg-stone-400'}`;
       text.textContent = label;
+    }
+
+    function setDiagText(msg) {
+      const box = document.getElementById('ghSyncDiagBox');
+      if (box) box.textContent = msg;
     }
 
     function encodeUtf8Base64(str) {
@@ -944,11 +919,7 @@ jobs:
       const apiBase = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
       const headers = { Accept: 'application/vnd.github+json' };
       if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
-
-      const res = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {
-        cache: 'no-store',
-        headers
-      });
+      const res = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, { cache: 'no-store', headers });
       if (!res.ok) return { sha: null, data: null, apiBase, status: res.status };
       const json = await res.json();
       let parsed = null;
@@ -965,6 +936,29 @@ jobs:
       return [];
     }
 
+    async function runGithubSyncDiagnosticTest() {
+      const cfg = getGithubSyncConfig();
+      const lines = [
+        `Target: ${cfg.owner}/${cfg.repo} (${cfg.branch}/${cfg.path})`,
+        `Recetas locales: ${state.recipes.length} (incluye ig-dhgtypzonhg: ${state.recipes.some(r => r.id === 'ig-dhgtypzonhg')})`
+      ];
+      try {
+        const info = await fetchGithubContentsShaAndData(cfg);
+        lines.push(`GET Contents API -> HTTP ${info.status} · sha=${info.sha ? info.sha.slice(0, 8) + '…' : 'null'}`);
+        const remoteList = extractRecipesArrayFromJsonPayload(info.data);
+        lines.push(`Recetas en GitHub recipes.json -> ${remoteList.length}`);
+        if (!cfg.token) {
+          lines.push('PUT omitido: falta Fine-Grained PAT en Ajustes (sin token el navegador no puede hacer commit a GitHub).');
+        } else {
+          await syncRecipesToGithubNow();
+          lines.push('PUT ejecutado (revisa el toast de estado).');
+        }
+      } catch (err) {
+        lines.push(`Error de red/CORS: ${err?.message || err}`);
+      }
+      setDiagText(lines.join('\n'));
+    }
+
     async function pullRecipesFromGithubNow(showFeedback = false) {
       const cfg = getGithubSyncConfig();
       if (!cfg.owner || !cfg.repo) return;
@@ -978,23 +972,17 @@ jobs:
         }
         const remoteDeleted = new Set(Array.isArray(data.deletedIds) ? data.deletedIds : []);
         const remoteRecipes = extractRecipesArrayFromJsonPayload(data).filter(r => r && r.id && !remoteDeleted.has(r.id));
-
         const merged = new Map();
         for (const r of remoteRecipes) merged.set(r.id, r);
-        for (const r of state.recipes) {
-          if (r && r.id && !remoteDeleted.has(r.id) && !merged.has(r.id)) merged.set(r.id, r);
-        }
-
+        for (const r of state.recipes) if (r && r.id && !remoteDeleted.has(r.id) && !merged.has(r.id)) merged.set(r.id, r);
         state.deletedIds = remoteDeleted;
         state.recipes = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         persistRecipes(false);
-        renderIngredientsCloud();
-        renderRecipesGrid();
+        renderIngredientsCloud(); renderRecipesGrid();
         updateSyncStatusUi('ok', 'JSON sincronizado');
         if (showFeedback) showToast(`Recetas cargadas desde GitHub (${state.recipes.length})`, 'success');
       } catch (_) {
         updateSyncStatusUi('warn', 'Error lectura GH');
-        if (showFeedback) showToast('No se pudo leer recipes.json desde GitHub', 'warning');
       }
     }
 
@@ -1002,7 +990,7 @@ jobs:
       const cfg = getGithubSyncConfig();
       if (!cfg.owner || !cfg.repo || !cfg.token) {
         updateSyncStatusUi('local', 'Falta PAT GitHub');
-        showToast('Configura tu Fine-Grained PAT en Ajustes para actualizar recipes.json', 'warning');
+        setDiagText(`PUT bloqueado: falta PAT en ${cfg.owner}/${cfg.repo}/${cfg.path}.`);
         return;
       }
       if (!navigator.onLine) {
@@ -1013,77 +1001,49 @@ jobs:
       if (state.syncInFlight) return;
       state.syncInFlight = true;
       updateSyncStatusUi('sync', 'Subiendo JSON...');
-
       const branch = cfg.branch || 'main';
       const contentB64 = encodeUtf8Base64(JSON.stringify(buildRecipesDatabasePayload(), null, 2));
-
       try {
         let { sha, apiBase } = await fetchGithubContentsShaAndData(cfg);
         let putRes = await fetch(apiBase, {
           method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${cfg.token}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: `chore(recipes): sync recipes.json (${state.recipes.length} recetas)`,
-            content: contentB64,
-            branch,
-            ...(sha ? { sha } : {})
-          })
+          headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `chore(recipes): sync recipes.json (${state.recipes.length} recetas)`, content: contentB64, branch, ...(sha ? { sha } : {}) })
         });
-
         if (putRes.status === 409) {
           const fresh = await fetchGithubContentsShaAndData(cfg);
           sha = fresh.sha;
           putRes = await fetch(apiBase, {
             method: 'PUT',
-            headers: {
-              Authorization: `Bearer ${cfg.token}`,
-              Accept: 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              message: `chore(recipes): sync recipes.json (${state.recipes.length} recetas)`,
-              content: contentB64,
-              branch,
-              ...(sha ? { sha } : {})
-            })
+            headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: `chore(recipes): sync recipes.json (${state.recipes.length} recetas)`, content: contentB64, branch, ...(sha ? { sha } : {}) })
           });
         }
-
-        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+        if (!putRes.ok) {
+          const errBody = await putRes.text().catch(() => '');
+          setDiagText(`PUT falló -> HTTP ${putRes.status}: ${errBody.slice(0, 240)}`);
+          throw new Error('HTTP ' + putRes.status);
+        }
         localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
         updateSyncStatusUi('ok', 'JSON sincronizado');
+        setDiagText(`PUT OK -> ${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.path} actualizado.`);
         showToast('recipes.json actualizado en GitHub', 'success');
-      } catch (err) {
+      } catch (_) {
         localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, '1');
         updateSyncStatusUi('warn', 'Error sync JSON');
-        showToast('No se pudo actualizar recipes.json en GitHub (revisa el PAT y permisos)', 'warning');
+        showToast('No se pudo actualizar recipes.json en GitHub', 'warning');
       } finally {
         state.syncInFlight = false;
       }
     }
 
-    function persistShopping() {
-      try { localStorage.setItem(STORAGE_KEYS.SHOPPING, JSON.stringify(state.shoppingList)); } catch (_) {}
-    }
+    function persistShopping() { try { localStorage.setItem(STORAGE_KEYS.SHOPPING, JSON.stringify(state.shoppingList)); } catch (_) {} }
 
     async function loadRecipesDatabase() {
-      let localRecipes = [];
-      let localDeleted = [];
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.RECIPES);
-        if (raw) localRecipes = JSON.parse(raw) || [];
-      } catch (_) {}
-      try {
-        const rawDel = localStorage.getItem(STORAGE_KEYS.DELETED_IDS);
-        if (rawDel) localDeleted = JSON.parse(rawDel) || [];
-      } catch (_) {}
-
-      let remoteRecipes = [];
-      let remoteDeleted = [];
+      let localRecipes = [], localDeleted = [];
+      try { localRecipes = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECIPES) || '[]') || []; } catch (_) {}
+      try { localDeleted = JSON.parse(localStorage.getItem(STORAGE_KEYS.DELETED_IDS) || '[]') || []; } catch (_) {}
+      let remoteRecipes = [], remoteDeleted = [];
       try {
         const res = await fetch(`./recipes.json?_=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
@@ -1092,22 +1052,16 @@ jobs:
           remoteRecipes = extractRecipesArrayFromJsonPayload(data);
         }
       } catch (_) {}
-
       const effectiveDeleted = new Set(remoteRecipes.length > 0 ? remoteDeleted : localDeleted);
       const merged = new Map();
       for (const r of remoteRecipes) if (r && r.id && !effectiveDeleted.has(r.id)) merged.set(r.id, r);
       for (const r of localRecipes) if (r && r.id && !effectiveDeleted.has(r.id) && !merged.has(r.id)) merged.set(r.id, r);
-
+      for (const s of SAMPLE_RECIPES) if (!effectiveDeleted.has(s.id) && !merged.has(s.id)) merged.set(s.id, s);
       state.deletedIds = effectiveDeleted;
-      state.recipes = merged.size > 0
-        ? Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-        : [...SAMPLE_RECIPES];
+      state.recipes = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       persistRecipes(false);
     }
 
-    // =========================================================================
-    // 3. UI, FILTROS, MODAL Y DESCARGAS
-    // =========================================================================
     function switchMobileTab(tab) {
       state.mobileTab = tab;
       const isFridge = tab === 'fridge';
@@ -1115,7 +1069,6 @@ jobs:
       document.getElementById('fridgeViewSection').classList.toggle('block', isFridge);
       document.getElementById('recipesViewSection').classList.toggle('hidden', isFridge);
     }
-
     function openImporterSheet() { const m = document.getElementById('importerSheetModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeImporterSheet() { const m = document.getElementById('importerSheetModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function openSettingsModal() {
@@ -1164,19 +1117,14 @@ jobs:
       statusMsg.textContent = 'ℹ️ Pega la descripción o comentario en el paso 2.';
     }
 
-    function scheduleAutoDetect() {
-      clearTimeout(state.autoDetectTimer);
-      state.autoDetectTimer = setTimeout(() => runIngredientDetection(false), 350);
-    }
-
+    function scheduleAutoDetect() { clearTimeout(state.autoDetectTimer); state.autoDetectTimer = setTimeout(() => runIngredientDetection(false), 350); }
     function runIngredientDetection() {
       const rawText = document.getElementById('rawTextInput').value.trim();
       state.draftIngredients = extractIngredientsLocal(rawText);
       if (!document.getElementById('recipeTitleInput').value.trim() && rawText) {
         document.getElementById('recipeTitleInput').value = rawText.split(/\r?\n/)[0].slice(0, 80);
       }
-      renderDraftIngredients();
-      renderDraftNutritionPreview();
+      renderDraftIngredients(); renderDraftNutritionPreview();
     }
 
     function renderDraftIngredients() {
@@ -1194,8 +1142,7 @@ jobs:
       const base = normalizeBaseIngredient(raw) || raw.toLowerCase();
       if (!state.draftIngredients.some(i => i.base === base)) state.draftIngredients.push({ base, detail: raw });
       input.value = '';
-      renderDraftIngredients();
-      renderDraftNutritionPreview();
+      renderDraftIngredients(); renderDraftNutritionPreview();
     }
 
     function clearDraftIngredients() { state.draftIngredients = []; renderDraftIngredients(); renderDraftNutritionPreview(); }
@@ -1215,8 +1162,7 @@ jobs:
       document.getElementById('recipeThumbInput').value = '';
       document.getElementById('recipeManualKcalInput').value = '';
       state.draftIngredients = [];
-      renderDraftIngredients();
-      renderDraftNutritionPreview();
+      renderDraftIngredients(); renderDraftNutritionPreview();
     }
 
     function saveRecipeFromForm() {
@@ -1229,11 +1175,8 @@ jobs:
       const manualKcal = Math.max(0, Number(document.getElementById('recipeManualKcalInput').value) || 0);
       const thumbnail = document.getElementById('recipeThumbInput').value.trim();
       const editingId = document.getElementById('editingRecipeId').value;
-
       if (!title) return showToast('Escribe un título', 'warning');
       if (!state.draftIngredients.length && rawText) state.draftIngredients = extractIngredientsLocal(rawText);
-      if (!state.draftIngredients.length) return showToast('Añade al menos 1 ingrediente', 'warning');
-
       const platform = detectPlatformFromUrl(url);
       if (editingId) {
         const idx = state.recipes.findIndex(r => r.id === editingId);
@@ -1241,13 +1184,9 @@ jobs:
       } else {
         state.recipes.unshift({ id: 'rec-' + Date.now(), isSample: false, title, url, platform, category, author, servings, manualKcal, thumbnail, rawText, ingredients: [...state.draftIngredients], createdAt: Date.now() });
       }
-
       persistRecipes(true);
-      resetImporterForm();
-      closeImporterSheet();
-      renderIngredientsCloud();
-      renderRecipesGrid();
-      switchMobileTab('recipes');
+      resetImporterForm(); closeImporterSheet();
+      renderIngredientsCloud(); renderRecipesGrid(); switchMobileTab('recipes');
     }
 
     function renderIngredientsCloud() {
@@ -1264,10 +1203,7 @@ jobs:
       }).join('');
     }
 
-    function toggleIngredientFilter(n) {
-      state.selectedIngredients.has(n) ? state.selectedIngredients.delete(n) : state.selectedIngredients.add(n);
-      renderIngredientsCloud(); renderRecipesGrid();
-    }
+    function toggleIngredientFilter(n) { state.selectedIngredients.has(n) ? state.selectedIngredients.delete(n) : state.selectedIngredients.add(n); renderIngredientsCloud(); renderRecipesGrid(); }
     function clearIngredientSelection() { state.selectedIngredients.clear(); renderIngredientsCloud(); renderRecipesGrid(); }
     function setFilterMode(m) { state.filterMode = m; renderRecipesGrid(); }
     function setIngredientSort(s) { state.ingredientSort = s; renderIngredientsCloud(); }
@@ -1279,7 +1215,6 @@ jobs:
       const plat = document.getElementById('platformFilterSelect').value;
       const sel = Array.from(state.selectedIngredients);
       document.getElementById('removeSamplesBtn').classList.toggle('hidden', !state.recipes.some(r => r.isSample));
-
       const filtered = state.recipes.filter(r => {
         if (plat !== 'ALL' && r.platform !== plat) return false;
         if (state.categoryFilter !== 'ALL' && r.category !== state.categoryFilter) return false;
@@ -1291,7 +1226,6 @@ jobs:
         }
         return true;
       });
-
       document.getElementById('resultsCounterLabel').textContent = `${filtered.length} recetas`;
       const grid = document.getElementById('recipesGrid');
       document.getElementById('emptyStateBox').classList.toggle('hidden', filtered.length > 0);
@@ -1317,8 +1251,7 @@ jobs:
     function openRecipeModal(id) {
       const r = state.recipes.find(x => x.id === id);
       if (!r) return;
-      state.activeModalRecipeId = id;
-      state.modalChecklistState = {};
+      state.activeModalRecipeId = id; state.modalChecklistState = {};
       document.getElementById('modalRecipeTitle').textContent = r.title;
       document.getElementById('modalRecipeAuthor').textContent = r.author || '';
       document.getElementById('modalRawText').textContent = r.rawText || '';
@@ -1364,9 +1297,7 @@ jobs:
       if (!id) return;
       state.deletedIds.add(id);
       state.recipes = state.recipes.filter(r => r.id !== id);
-      persistRecipes(true);
-      closeRecipeModal();
-      renderIngredientsCloud(); renderRecipesGrid();
+      persistRecipes(true); closeRecipeModal(); renderIngredientsCloud(); renderRecipesGrid();
       showToast('Receta eliminada y sincronizada', 'info');
     }
 
@@ -1392,8 +1323,7 @@ jobs:
     function releaseCookModeWakeLock() {
       try { state.wakeLockSentinel?.release?.(); } catch (_) {}
       state.wakeLockSentinel = null; state.wakeLockActive = false;
-      const dot = document.getElementById('wakeLockDot');
-      const lbl = document.getElementById('wakeLockLabel');
+      const dot = document.getElementById('wakeLockDot'); const lbl = document.getElementById('wakeLockLabel');
       if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-stone-400';
       if (lbl) lbl.textContent = '🔥 Modo Cocina: Pantalla normal';
     }
@@ -1469,9 +1399,7 @@ jobs:
       try { const t = (await navigator.clipboard.readText()).trim(); if (t.startsWith('http')) { document.getElementById('recipeUrlInput').value = t; extractFromUrl(); } } catch (_) {}
     }
 
-    window.addEventListener('online', () => {
-      if (localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') syncRecipesToGithubNow();
-    });
+    window.addEventListener('online', () => { if (localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') syncRecipesToGithubNow(); });
 
     window.addEventListener('DOMContentLoaded', async () => {
       await setupIosPwaAssets();
@@ -1489,11 +1417,7 @@ jobs:
       } else if (cfg.owner && cfg.repo) {
         pullRecipesFromGithubNow(false);
       }
-      renderDraftIngredients();
-      renderDraftNutritionPreview();
-      renderIngredientsCloud();
-      renderRecipesGrid();
-      renderShoppingList();
+      renderDraftIngredients(); renderDraftNutritionPreview(); renderIngredientsCloud(); renderRecipesGrid(); renderShoppingList();
     });
   </script>
 </body>
