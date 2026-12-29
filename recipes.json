@@ -1,7 +1,7 @@
 {
   "app": "RecetaVault",
   "version": 1,
-  "updatedAt": "2026-12-29T16:30:13.766Z",
+  "updatedAt": "2026-12-29T16:44:04.040Z",
   "deletedIds": [
     "ig-dhgtypzonhg",
     "rec-1798561136702",
@@ -9,6 +9,34 @@
     "sample-ig-ddb0"
   ],
   "recipes": [
+    {
+      "id": "rec-1798562644039",
+      "isSample": false,
+      "title": "easy.japanese.kitchen",
+      "url": "https://www.instagram.com/reels/Ddb0SNmN253/",
+      "platform": "instagram",
+      "category": "Comida",
+      "author": "@instagram",
+      "servings": 2,
+      "manualKcal": 0,
+      "thumbnail": "",
+      "rawText": "easy.japanese.kitchen\n\n⁡  \n⁡  \n【 Asazuke Cucumbers 🥒🇯🇵 】  \n⁡  \nThis is a simple Japanese-style recipe that goes really well with rice and is also perfect as a quick side dish for any meal. 🍚  \n⁡  \n⁡  \nIngredients  \n- 3 mini cucumbers  \n- 1/2 tsp salt  \n- 1 tsp white sesame seeds  \n⁡  \n◉ 2 tbsp soy sauce  \n◉ 1 tbsp sesame oil  \n◉ 1 tsp dashi powder (optional — you can leave it out if you don’t have any)  \n◉ 1/2 tsp sugar  \n⁡  \nOptional: Chili flakes 🌶️  \n⁡  \n⁡  \n1. Sprinkle the cucumbers with salt and gently rub them against a cutting board for about 1 minute. Rinse them with water and pat them dry.  \n2. Cut off the ends of the cucumbers and cut them into bite-sized chunks.  \n3. Place the cucumbers in a container with a lid or a bowl. Add all the ◉ seasonings and massage them into the cucumbers until well coated.  \n4. Refrigerate for about 30 minutes. Once the flavors have absorbed into the cucumbers, they’re ready to enjoy! 🥒✨  \n⁡  \n⁡  \n→ Why rub the cucumbers with salt?  \nRubbing the cucumbers with salt creates tiny scratches on the surface, which helps the seasonings soak in more easily. The salt also helps bring out the natural green color of the cucumbers, making them look even more vibrant. 💚  \n⁡  \nYou can add chili flakes if you like a little heat 🌶️, and if you don’t have dashi powder, you can simply leave it out. The flavor will be a little lighter, but the soy sauce, sesame oil, and sesame seeds still give it plenty of flavor.\n\nThe flavors soak in nicely, so it’s still delicious the next day! 😊\n\n🌱For vegans  \n⁡Please use kombu (dried kelp) dashi powder.\n\n⁡  \nSave and follow me for more easy recipes!  \nありがとう🙏🏻✨(🇯🇵: Arigatou, Thank you, Danke)  \n⁡  \n⁡  \n\\#cucumber\\#cucumbers\\#japan\\#japanesefood\\#vegan",
+      "ingredients": [
+        {
+          "base": "mini cucumbers",
+          "detail": "3 mini cucumbers"
+        },
+        {
+          "base": "2 tsp salt",
+          "detail": "1/2 tsp salt"
+        },
+        {
+          "base": "tsp white sesame",
+          "detail": "1 tsp white sesame seeds"
+        }
+      ],
+      "createdAt": 1798562644039
+    },
     {
       "id": "rec-1798561796261",
       "isSample": false,
