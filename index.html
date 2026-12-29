@@ -85,7 +85,7 @@
       <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
         <div>
           <label for="loginUsernameInput" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Usuario</label>
-          <input id="loginUsernameInput" type="text" autocomplete="username" required placeholder="amarchanh"
+          <input id="loginUsernameInput" type="text" autocomplete="username" required placeholder="amarchante"
             class="w-full px-3.5 min-h-[46px] rounded-2xl bg-cream-50 dark:bg-stone-950 border border-cream-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-400" />
         </div>
         <div>
@@ -450,7 +450,6 @@
         <button onclick="closeSettingsModal()" class="w-9 h-9 rounded-xl bg-cream-100 dark:bg-stone-800">✕</button>
       </div>
       <div class="p-6 space-y-5 overflow-y-auto pb-safe-bottom text-xs sm:text-sm">
-        <!-- Sincronización automática con recipes.json en GitHub -->
         <div class="p-4 rounded-2xl bg-sage-50/70 dark:bg-stone-950 border border-sage-200 dark:border-stone-800 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h4 class="font-bold text-stone-900 dark:text-white">🔄 Sincronización automática con <code>recipes.json</code></h4>
@@ -464,7 +463,7 @@
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input id="ghOwnerInput" type="text" placeholder="Usuario/Org GitHub (ej: amarchanh)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
-            <input id="ghRepoInput" type="text" placeholder="Repositorio (ej: recetavault)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
+            <input id="ghRepoInput" type="text" placeholder="Repositorio (ej: RecipeMe)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
             <input id="ghBranchInput" type="text" placeholder="Rama (main)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
             <input id="ghPathInput" type="text" placeholder="Ruta (recipes.json)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
           </div>
@@ -475,7 +474,6 @@
           </div>
         </div>
 
-        <!-- Gemini API Key -->
         <div class="space-y-2">
           <h4 class="font-semibold">✨ API Key gratuita de Gemini (opcional)</h4>
           <div class="flex gap-2">
@@ -569,8 +567,7 @@ jobs:
           const digest = await window.crypto.subtle.digest('SHA-256', data);
           return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
         } catch (_) {}
-      showToast('Sesión iniciada como amarchante', 'success');
-    }
+      }
       return sha256PureJs(input);
     }
 
@@ -647,7 +644,7 @@ jobs:
       (remember ? localStorage : sessionStorage).setItem(AUTH_CONFIG.sessionKey, token);
       document.getElementById('loginPasswordInput').value = '';
       setAuthenticatedUi(true);
-      showToast('Sesión iniciada como amarchanh', 'success');
+      showToast('Sesión iniciada como amarchante', 'success');
     }
 
     function logoutSession() {
@@ -837,20 +834,24 @@ jobs:
 
     const SAMPLE_RECIPES = [
       {
-        id: 'sample-ig-dhgt', isSample: true,
-        title: 'Prueba Reel Instagram DhGTYpZoNHg',
-        author: '@instagram_reel', platform: 'instagram', category: 'Comida',
-        url: 'https://www.instagram.com/reels/DhGTYpZoNHg/',
-        thumbnail: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
-        rawText: 'Ejemplo de prueba para https://www.instagram.com/reels/DhGTYpZoNHg/\n\n- 200g pechuga de pollo\n- 1 aguacate\n- 100g arroz\n- 1 cucharada de aceite de oliva',
-        servings: 2, manualKcal: 0,
+        id: 'sample-1', isSample: true,
+        title: 'Pasta cremosa al horno con tomates cherry y queso feta',
+        author: '@cocinafacil.viral', platform: 'tiktok', category: 'Comida',
+        url: 'https://www.tiktok.com/@tiktok/video/7100000000000000001',
+        thumbnail: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80',
+        rawText: 'La famosa pasta viral con feta y cherrys que se hace sola en el horno 🍅🧀\n\nIngredientes:\n- 250g de pasta corta\n- 300g de tomates cherry\n- 1 bloque de queso feta (200g)\n- 3 dientes de ajo\n- Un buen chorro de AOVE\n- Albahaca fresca, sal y pimienta negra',
+        servings: 3, manualKcal: 0,
         ingredients: [
-          { base: 'pollo', detail: '200g pechuga de pollo' },
-          { base: 'aguacate', detail: '1 aguacate' },
-          { base: 'arroz', detail: '100g arroz' },
-          { base: 'aceite de oliva', detail: '1 cucharada de aceite de oliva' }
+          { base: 'pasta', detail: '250g de pasta corta' },
+          { base: 'tomate cherry', detail: '300g de tomates cherry' },
+          { base: 'queso feta', detail: '1 bloque de queso feta (200g)' },
+          { base: 'ajo', detail: '3 dientes de ajo' },
+          { base: 'aceite de oliva', detail: 'Un buen chorro de AOVE' },
+          { base: 'albahaca', detail: 'Albahaca fresca' },
+          { base: 'sal', detail: 'Sal' },
+          { base: 'pimienta', detail: 'Pimienta negra' }
         ],
-        createdAt: Date.now() - 86400000
+        createdAt: 1766700000000
       }
     ];
 
@@ -957,6 +958,13 @@ jobs:
       return { sha: json.sha || null, data: parsed, apiBase, status: res.status };
     }
 
+    function extractRecipesArrayFromJsonPayload(payload) {
+      if (!payload) return [];
+      if (Array.isArray(payload)) return payload;
+      if (Array.isArray(payload.recipes)) return payload.recipes;
+      return [];
+    }
+
     async function pullRecipesFromGithubNow(showFeedback = false) {
       const cfg = getGithubSyncConfig();
       if (!cfg.owner || !cfg.repo) return;
@@ -965,23 +973,28 @@ jobs:
         const { data, status } = await fetchGithubContentsShaAndData(cfg);
         if (status === 404 || !data) {
           updateSyncStatusUi(cfg.token ? 'ok' : 'local', cfg.token ? 'GitHub Sync listo' : 'Solo local');
-          if (showFeedback) showToast('Aún no existe recipes.json en GitHub; se creará al guardar', 'info');
+          if (showFeedback) showToast('No se encontró recipes.json en GitHub (HTTP ' + status + ')', 'warning');
           return;
         }
-        if (Array.isArray(data.deletedIds)) data.deletedIds.forEach(id => state.deletedIds.add(id));
-        const remoteRecipes = Array.isArray(data.recipes) ? data.recipes : (Array.isArray(data) ? data : []);
+        const remoteDeleted = new Set(Array.isArray(data.deletedIds) ? data.deletedIds : []);
+        const remoteRecipes = extractRecipesArrayFromJsonPayload(data).filter(r => r && r.id && !remoteDeleted.has(r.id));
+
         const merged = new Map();
-        for (const r of remoteRecipes) if (r && r.id && !state.deletedIds.has(r.id)) merged.set(r.id, r);
-        for (const r of state.recipes) if (r && r.id && !state.deletedIds.has(r.id) && !merged.has(r.id)) merged.set(r.id, r);
+        for (const r of remoteRecipes) merged.set(r.id, r);
+        for (const r of state.recipes) {
+          if (r && r.id && !remoteDeleted.has(r.id) && !merged.has(r.id)) merged.set(r.id, r);
+        }
+
+        state.deletedIds = remoteDeleted;
         state.recipes = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         persistRecipes(false);
         renderIngredientsCloud();
         renderRecipesGrid();
         updateSyncStatusUi('ok', 'JSON sincronizado');
-        if (showFeedback) showToast(`Recetas actualizadas desde GitHub (${state.recipes.length})`, 'success');
+        if (showFeedback) showToast(`Recetas cargadas desde GitHub (${state.recipes.length})`, 'success');
       } catch (_) {
         updateSyncStatusUi('warn', 'Error lectura GH');
-        if (showFeedback) showToast('No se pudo leer recipes.json desde la API de GitHub', 'warning');
+        if (showFeedback) showToast('No se pudo leer recipes.json desde GitHub', 'warning');
       }
     }
 
@@ -1059,29 +1072,33 @@ jobs:
 
     async function loadRecipesDatabase() {
       let localRecipes = [];
+      let localDeleted = [];
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.RECIPES);
         if (raw) localRecipes = JSON.parse(raw) || [];
       } catch (_) {}
       try {
         const rawDel = localStorage.getItem(STORAGE_KEYS.DELETED_IDS);
-        if (rawDel) state.deletedIds = new Set(JSON.parse(rawDel) || []);
+        if (rawDel) localDeleted = JSON.parse(rawDel) || [];
       } catch (_) {}
 
       let remoteRecipes = [];
+      let remoteDeleted = [];
       try {
         const res = await fetch(`./recipes.json?_=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.deletedIds)) data.deletedIds.forEach(id => state.deletedIds.add(id));
-          remoteRecipes = Array.isArray(data.recipes) ? data.recipes : (Array.isArray(data) ? data : []);
+          remoteDeleted = Array.isArray(data.deletedIds) ? data.deletedIds : [];
+          remoteRecipes = extractRecipesArrayFromJsonPayload(data);
         }
       } catch (_) {}
 
+      const effectiveDeleted = new Set(remoteRecipes.length > 0 ? remoteDeleted : localDeleted);
       const merged = new Map();
-      for (const r of remoteRecipes) if (r && r.id && !state.deletedIds.has(r.id)) merged.set(r.id, r);
-      for (const r of localRecipes) if (r && r.id && !state.deletedIds.has(r.id)) merged.set(r.id, r);
+      for (const r of remoteRecipes) if (r && r.id && !effectiveDeleted.has(r.id)) merged.set(r.id, r);
+      for (const r of localRecipes) if (r && r.id && !effectiveDeleted.has(r.id) && !merged.has(r.id)) merged.set(r.id, r);
 
+      state.deletedIds = effectiveDeleted;
       state.recipes = merged.size > 0
         ? Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
         : [...SAMPLE_RECIPES];
@@ -1183,7 +1200,7 @@ jobs:
 
     function clearDraftIngredients() { state.draftIngredients = []; renderDraftIngredients(); renderDraftNutritionPreview(); }
     function loadDemoTextInImporter() {
-      document.getElementById('recipeUrlInput').value = 'https://www.instagram.com/reels/Ddb0SNmN253/';
+      document.getElementById('recipeUrlInput').value = 'https://www.instagram.com/reels/DhGTYpZoNHg/';
       document.getElementById('rawTextInput').value = 'Bowl proteico:\n- 200g pechuga de pollo\n- 1 aguacate\n- 100g arroz\n- 1 cucharada de aceite de oliva';
       document.getElementById('recipeTitleInput').value = 'Bowl proteico de pollo y aguacate';
       runIngredientDetection(false);
