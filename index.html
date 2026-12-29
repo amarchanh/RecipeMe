@@ -746,9 +746,18 @@ jobs:
       });
     }
 
+    function getSiteBaseUrl() {
+      if (location.origin === 'null' || !/^https?:$/.test(location.protocol)) {
+        return 'https://amarchanh.github.io/RecipeMe/';
+      }
+      const dir = location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
+      return `${location.origin}${dir}`;
+    }
+
     function buildManifestObject(iconUrl) {
+      const baseUrl = getSiteBaseUrl();
       return {
-        name: 'RecetaVault', short_name: 'RecetaVault', start_url: './index.html', scope: './',
+        name: 'RecetaVault', short_name: 'RecetaVault', start_url: baseUrl, scope: baseUrl,
         display: 'standalone', background_color: '#FDFBF7', theme_color: '#DF5E3C', lang: 'es',
         icons: iconUrl ? [{ src: iconUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }] : []
       };
@@ -763,9 +772,10 @@ jobs:
         if (prev) prev.src = icon;
       }
       const blob = new Blob([JSON.stringify(buildManifestObject(icon))], { type: 'application/manifest+json' });
-      document.getElementById('pwaManifestLink').href = URL.createObjectURL(blob);
-      const baseUrl = location.origin !== 'null' ? (location.origin + location.pathname) : 'https://amarchanh.github.io/RecipeMe/';
-      document.getElementById('shortcutUrlTemplate').value = `${baseUrl}?url=[URL Codificada]`;
+      const manifestLink = document.getElementById('pwaManifestLink');
+      if (manifestLink.href && manifestLink.href.startsWith('blob:')) URL.revokeObjectURL(manifestLink.href);
+      manifestLink.href = URL.createObjectURL(blob);
+      document.getElementById('shortcutUrlTemplate').value = `${getSiteBaseUrl()}?url=[URL Codificada]`;
     }
 
     const CULINARY_SYNONYMS = {
@@ -841,7 +851,8 @@ jobs:
       THEME: 'recetavault_theme_v1',
       GEMINI_KEY: 'recetavault_gemini_key_v1',
       GH_SYNC: 'recetavault_gh_sync_v1',
-      PENDING_SYNC: 'recetavault_pending_sync_v1'
+      PENDING_SYNC: 'recetavault_pending_sync_v1',
+      TOKEN_INVALID: 'recetavault_gh_token_invalid_v1'
     };
 
     let state = {
@@ -855,12 +866,14 @@ jobs:
       const DEFAULT_GH_TOKEN = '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';
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.GH_SYNC) || '{}');
+        const hasExplicitToken = Object.prototype.hasOwnProperty.call(saved, 'token');
+        const token = hasExplicitToken ? (saved.token || '').trim() : DEFAULT_GH_TOKEN;
         return {
           owner: saved.owner || 'amarchanh',
           repo: saved.repo || 'RecipeMe',
           branch: saved.branch || 'main',
           path: saved.path || 'recipes.json',
-          token: (saved.token && saved.token.trim()) || DEFAULT_GH_TOKEN
+          token
         };
       } catch (_) {
         return { owner: 'amarchanh', repo: 'RecipeMe', branch: 'main', path: 'recipes.json', token: DEFAULT_GH_TOKEN };
@@ -913,20 +926,37 @@ jobs:
       return new TextDecoder().decode(bytes);
     }
 
-    async function fetchGithubContentsShaAndData(cfg) {
+    function markTokenInvalid(cfg) {
+      localStorage.setItem(STORAGE_KEYS.TOKEN_INVALID, '1');
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.GH_SYNC) || '{}');
+        localStorage.setItem(STORAGE_KEYS.GH_SYNC, JSON.stringify({ ...saved, owner: cfg.owner, repo: cfg.repo, branch: cfg.branch, path: cfg.path, token: '' }));
+      } catch (_) {}
+      const tokenInp = document.getElementById('ghTokenInput');
+      if (tokenInp) tokenInp.value = '';
+    }
+
+    async function fetchGithubContentsShaAndData(cfg, options = {}) {
       const encodedPath = (cfg.path || 'recipes.json').split('/').map(encodeURIComponent).join('/');
       const branch = cfg.branch || 'main';
       const apiBase = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+      const useAuth = options.useAuth !== false && Boolean(cfg.token);
       const headers = { Accept: 'application/vnd.github+json' };
-      if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
-      const res = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, { cache: 'no-store', headers });
-      if (!res.ok) return { sha: null, data: null, apiBase, status: res.status };
+      if (useAuth) headers.Authorization = `Bearer ${cfg.token}`;
+      let res = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, { cache: 'no-store', headers });
+      let authRejected = false;
+      if (res.status === 401 && useAuth) {
+        authRejected = true;
+        markTokenInvalid(cfg);
+        res = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
+      }
+      if (!res.ok) return { sha: null, data: null, apiBase, status: res.status, authRejected };
       const json = await res.json();
       let parsed = null;
       if (json && json.content) {
         try { parsed = JSON.parse(decodeUtf8Base64(json.content)); } catch (_) {}
       }
-      return { sha: json.sha || null, data: parsed, apiBase, status: res.status };
+      return { sha: json.sha || null, data: parsed, apiBase, status: res.status, authRejected };
     }
 
     function extractRecipesArrayFromJsonPayload(payload) {
@@ -944,11 +974,12 @@ jobs:
       ];
       try {
         const info = await fetchGithubContentsShaAndData(cfg);
-        lines.push(`GET Contents API -> HTTP ${info.status} · sha=${info.sha ? info.sha.slice(0, 8) + '…' : 'null'}`);
+        lines.push(`GET Contents API -> HTTP ${info.status} · sha=${info.sha ? info.sha.slice(0, 8) + '…' : 'null'}${info.authRejected ? ' (token 401 limpiado, lectura pública OK)' : ''}`);
         const remoteList = extractRecipesArrayFromJsonPayload(info.data);
         lines.push(`Recetas en GitHub recipes.json -> ${remoteList.length}`);
-        if (!cfg.token) {
-          lines.push('PUT omitido: falta Fine-Grained PAT en Ajustes (sin token el navegador no puede hacer commit a GitHub).');
+        const currentCfg = getGithubSyncConfig();
+        if (!currentCfg.token) {
+          lines.push('PUT omitido: el PAT actual fue rechazado (401) o falta. Pega un Fine-Grained PAT válido en Ajustes.');
         } else {
           await syncRecipesToGithubNow();
           lines.push('PUT ejecutado (revisa el toast de estado).');
@@ -964,9 +995,9 @@ jobs:
       if (!cfg.owner || !cfg.repo) return;
       updateSyncStatusUi('sync', 'Leyendo GitHub...');
       try {
-        const { data, status } = await fetchGithubContentsShaAndData(cfg);
+        const { data, status, authRejected } = await fetchGithubContentsShaAndData(cfg);
         if (status === 404 || !data) {
-          updateSyncStatusUi(cfg.token ? 'ok' : 'local', cfg.token ? 'GitHub Sync listo' : 'Solo local');
+          updateSyncStatusUi(cfg.token && !authRejected ? 'ok' : 'local', cfg.token && !authRejected ? 'GitHub Sync listo' : 'Solo lectura GH');
           if (showFeedback) showToast('No se encontró recipes.json en GitHub (HTTP ' + status + ')', 'warning');
           return;
         }
@@ -979,8 +1010,13 @@ jobs:
         state.recipes = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         persistRecipes(false);
         renderIngredientsCloud(); renderRecipesGrid();
-        updateSyncStatusUi('ok', 'JSON sincronizado');
-        if (showFeedback) showToast(`Recetas cargadas desde GitHub (${state.recipes.length})`, 'success');
+        if (authRejected) {
+          updateSyncStatusUi('warn', 'PAT inválido (401)');
+          if (showFeedback) showToast('Recetas cargadas en modo lectura; el PAT de GitHub devolvió 401', 'warning');
+        } else {
+          updateSyncStatusUi('ok', 'JSON sincronizado');
+          if (showFeedback) showToast(`Recetas cargadas desde GitHub (${state.recipes.length})`, 'success');
+        }
       } catch (_) {
         updateSyncStatusUi('warn', 'Error lectura GH');
       }
@@ -990,7 +1026,7 @@ jobs:
       const cfg = getGithubSyncConfig();
       if (!cfg.owner || !cfg.repo || !cfg.token) {
         updateSyncStatusUi('local', 'Falta PAT GitHub');
-        setDiagText(`PUT bloqueado: falta PAT en ${cfg.owner}/${cfg.repo}/${cfg.path}.`);
+        setDiagText(`PUT bloqueado: falta PAT válido en ${cfg.owner}/${cfg.repo}/${cfg.path}.`);
         return;
       }
       if (!navigator.onLine) {
@@ -1019,11 +1055,20 @@ jobs:
             body: JSON.stringify({ message: `chore(recipes): sync recipes.json (${state.recipes.length} recetas)`, content: contentB64, branch, ...(sha ? { sha } : {}) })
           });
         }
+        if (putRes.status === 401) {
+          markTokenInvalid(cfg);
+          localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
+          updateSyncStatusUi('warn', 'PAT inválido (401)');
+          setDiagText('PUT falló -> HTTP 401: el PAT de GitHub ha caducado o es inválido. Se ha limpiado para evitar errores repetidos.');
+          showToast('Token de GitHub inválido (401). Revisa Ajustes.', 'warning');
+          return;
+        }
         if (!putRes.ok) {
           const errBody = await putRes.text().catch(() => '');
           setDiagText(`PUT falló -> HTTP ${putRes.status}: ${errBody.slice(0, 240)}`);
           throw new Error('HTTP ' + putRes.status);
         }
+        localStorage.removeItem(STORAGE_KEYS.TOKEN_INVALID);
         localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
         updateSyncStatusUi('ok', 'JSON sincronizado');
         setDiagText(`PUT OK -> ${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.path} actualizado.`);
@@ -1364,14 +1409,15 @@ jobs:
     function removeSampleRecipes() { state.recipes = state.recipes.filter(r => !r.isSample); persistRecipes(true); renderIngredientsCloud(); renderRecipesGrid(); }
     function saveGeminiKey() { localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, document.getElementById('geminiApiKeyInput').value.trim()); showToast('API Key guardada', 'success'); }
     function saveGithubSyncConfig() {
-      const current = getGithubSyncConfig();
+      const tokenVal = (document.getElementById('ghTokenInput').value || '').trim();
       const cfg = {
         owner: (document.getElementById('ghOwnerInput').value || '').trim() || 'amarchanh',
         repo: (document.getElementById('ghRepoInput').value || '').trim() || 'RecipeMe',
         branch: (document.getElementById('ghBranchInput').value || '').trim() || 'main',
         path: (document.getElementById('ghPathInput').value || '').trim() || 'recipes.json',
-        token: (document.getElementById('ghTokenInput').value || '').trim() || current.token || ''
+        token: tokenVal
       };
+      localStorage.removeItem(STORAGE_KEYS.TOKEN_INVALID);
       localStorage.setItem(STORAGE_KEYS.GH_SYNC, JSON.stringify(cfg));
       updateSyncStatusUi(cfg.token ? 'ok' : 'local', cfg.token ? 'GitHub Sync listo' : 'Falta PAT GitHub');
       showToast('Configuración de GitHub guardada', 'success');
@@ -1410,7 +1456,8 @@ jobs:
       await loadRecipesDatabase();
       try { state.shoppingList = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHOPPING) || '[]'); } catch (_) {}
       const cfg = getGithubSyncConfig();
-      if (cfg.owner && cfg.repo && cfg.token) {
+      const tokenInvalid = localStorage.getItem(STORAGE_KEYS.TOKEN_INVALID) === '1';
+      if (cfg.owner && cfg.repo && cfg.token && !tokenInvalid) {
         updateSyncStatusUi(localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1' ? 'warn' : 'ok', 'GitHub Sync listo');
         if (localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') syncRecipesToGithubNow();
         else pullRecipesFromGithubNow(false);
