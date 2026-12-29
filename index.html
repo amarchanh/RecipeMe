@@ -18,14 +18,25 @@
 
   <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="faviconLink" rel="icon" type="image/png" href="" />
-  <link id="pwaManifestLink" rel="manifest" href="" />
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <script>
+    (function () {
+      const origWarn = console.warn;
+      console.warn = function (...args) {
+        if (typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com should not be used in production')) return;
+        return origWarn.apply(console, args);
+      };
+      window.__restoreConsoleWarn = () => { console.warn = origWarn; };
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    if (window.__restoreConsoleWarn) { window.__restoreConsoleWarn(); delete window.__restoreConsoleWarn; }
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -459,18 +470,18 @@
               <button onclick="syncRecipesToGithubNow()" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white text-xs font-semibold">Subir ahora</button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="ghOwnerInput" type="text" placeholder="Usuario/Org GitHub (amarchanh)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
-            <input id="ghRepoInput" type="text" placeholder="Repositorio (RecipeMe)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
-            <input id="ghBranchInput" type="text" placeholder="Rama (main)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
-            <input id="ghPathInput" type="text" placeholder="Ruta (recipes.json)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
-          </div>
-          <input id="ghTokenInput" type="password" placeholder="GitHub Fine-Grained PAT (Contents: Read & Write)" class="w-full px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
-          <div class="flex items-center justify-between gap-2">
-            <button onclick="saveGithubSyncConfig()" class="px-4 min-h-[40px] rounded-xl bg-stone-900 dark:bg-terracotta-500 text-white text-xs font-semibold">Guardar config GitHub</button>
+          <input id="ghTokenInput" type="password" placeholder="Pega aquí un nuevo Fine-Grained PAT (solo se guarda en tu navegador)" class="w-full px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
+          <p class="text-[11px] text-amber-700 dark:text-amber-300 leading-relaxed">
+            ⚠️ <strong>Importante:</strong> nunca pongas el PAT dentro de <code>index.html</code>; al hacer push en un repo público, <strong>GitHub lo revoca al instante (401)</strong>. Pégalo solo aquí.
+          </p>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="saveGithubSyncConfig()" class="px-4 min-h-[40px] rounded-xl bg-stone-900 dark:bg-terracotta-500 text-white text-xs font-semibold">Guardar config GitHub</button>
+              <button onclick="copyDevicePatSetupLink()" class="px-3 min-h-[40px] rounded-xl bg-cream-200 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-xs font-semibold" title="Copia un enlace con #pat=... para abrirlo en tu iPhone sin escribir el token">📲 Copiar enlace para iPhone</button>
+            </div>
             <button onclick="logoutSession()" class="px-3 min-h-[40px] rounded-xl bg-red-50 text-red-600 text-xs font-semibold">Cerrar sesión</button>
           </div>
-          <pre id="ghSyncDiagBox" class="p-3 rounded-xl bg-stone-950 text-emerald-300 font-mono text-[11px] whitespace-pre-wrap">Diagnóstico listo. Pulsa "🧪 Probar sync real" para comprobar GET/SHA/PUT sobre amarchanh/RecipeMe/main/recipes.json.</pre>
+          <pre id="ghSyncDiagBox" class="p-3 rounded-xl bg-stone-950 text-emerald-300 font-mono text-[11px] whitespace-pre-wrap">Diagnóstico listo. Crea un nuevo PAT en GitHub, pégalo arriba, pulsa "Guardar config GitHub" y luego "🧪 Probar sync real".</pre>
         </div>
 
         <div class="space-y-2">
@@ -755,11 +766,18 @@ jobs:
     }
 
     function buildManifestObject(iconUrl) {
-      const baseUrl = getSiteBaseUrl();
       return {
-        name: 'RecetaVault', short_name: 'RecetaVault', start_url: baseUrl, scope: baseUrl,
-        display: 'standalone', background_color: '#FDFBF7', theme_color: '#DF5E3C', lang: 'es',
-        icons: iconUrl ? [{ src: iconUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }] : []
+        name: 'RecetaVault',
+        short_name: 'RecetaVault',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: '#FDFBF7',
+        theme_color: '#DF5E3C',
+        lang: 'es',
+        icons: iconUrl
+          ? [{ src: iconUrl, sizes: '180x180', type: 'image/png', purpose: 'any' }]
+          : [{ src: 'https://placehold.co/192x192/DF5E3C/FFFFFF.png?text=RV', sizes: '192x192', type: 'image/png' }]
       };
     }
 
@@ -771,10 +789,6 @@ jobs:
         const prev = document.getElementById('iosPreviewIcon');
         if (prev) prev.src = icon;
       }
-      const blob = new Blob([JSON.stringify(buildManifestObject(icon))], { type: 'application/manifest+json' });
-      const manifestLink = document.getElementById('pwaManifestLink');
-      if (manifestLink.href && manifestLink.href.startsWith('blob:')) URL.revokeObjectURL(manifestLink.href);
-      manifestLink.href = URL.createObjectURL(blob);
       document.getElementById('shortcutUrlTemplate').value = `${getSiteBaseUrl()}?url=[URL Codificada]`;
     }
 
@@ -863,11 +877,14 @@ jobs:
     };
 
     function getGithubSyncConfig() {
-      const DEFAULT_GH_TOKEN = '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';
+      const REVOKED_PREFIX = 'github_pat_11AJOQS4I0xwfUxEqK6IGG_';
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.GH_SYNC) || '{}');
-        const hasExplicitToken = Object.prototype.hasOwnProperty.call(saved, 'token');
-        const token = hasExplicitToken ? (saved.token || '').trim() : DEFAULT_GH_TOKEN;
+        let token = (saved.token || '').trim();
+        if (token.startsWith(REVOKED_PREFIX)) {
+          token = '';
+          localStorage.setItem(STORAGE_KEYS.GH_SYNC, JSON.stringify({ ...saved, token: '' }));
+        }
         return {
           owner: saved.owner || 'amarchanh',
           repo: saved.repo || 'RecipeMe',
@@ -876,8 +893,29 @@ jobs:
           token
         };
       } catch (_) {
-        return { owner: 'amarchanh', repo: 'RecipeMe', branch: 'main', path: 'recipes.json', token: DEFAULT_GH_TOKEN };
+        return { owner: 'amarchanh', repo: 'RecipeMe', branch: 'main', path: 'recipes.json', token: '' };
       }
+    }
+
+    function consumePatFromUrlHash() {
+      if (!location.hash || !location.hash.includes('pat=')) return;
+      const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const incomingPat = (params.get('pat') || '').trim();
+      if (incomingPat) {
+        const cfg = getGithubSyncConfig();
+        localStorage.removeItem(STORAGE_KEYS.TOKEN_INVALID);
+        localStorage.setItem(STORAGE_KEYS.GH_SYNC, JSON.stringify({ ...cfg, token: incomingPat }));
+        history.replaceState(null, '', location.pathname + location.search);
+        showToast('PAT de GitHub guardado en este dispositivo', 'success');
+      }
+    }
+
+    function copyDevicePatSetupLink() {
+      const tokenVal = (document.getElementById('ghTokenInput').value || '').trim() || getGithubSyncConfig().token;
+      if (!tokenVal) return showToast('Pega y guarda primero tu nuevo PAT', 'warning');
+      const link = `${getSiteBaseUrl()}#pat=${encodeURIComponent(tokenVal)}`;
+      copyTextSafe(link);
+      showToast('Enlace copiado: ábrelo en Safari de tu iPhone (no lo publiques)', 'success');
     }
 
     function buildRecipesDatabasePayload() {
@@ -1025,8 +1063,9 @@ jobs:
     async function syncRecipesToGithubNow() {
       const cfg = getGithubSyncConfig();
       if (!cfg.owner || !cfg.repo || !cfg.token) {
-        updateSyncStatusUi('local', 'Falta PAT GitHub');
-        setDiagText(`PUT bloqueado: falta PAT válido en ${cfg.owner}/${cfg.repo}/${cfg.path}.`);
+        updateSyncStatusUi('warn', 'Falta PAT en Ajustes');
+        setDiagText(`Guardado en local. Falta un PAT válido en Ajustes para subir a ${cfg.owner}/${cfg.repo}/${cfg.path}.`);
+        showToast('Guardado en local. Añade un nuevo PAT en Ajustes para actualizar GitHub.', 'warning');
         return;
       }
       if (!navigator.onLine) {
@@ -1040,7 +1079,14 @@ jobs:
       const branch = cfg.branch || 'main';
       const contentB64 = encodeUtf8Base64(JSON.stringify(buildRecipesDatabasePayload(), null, 2));
       try {
-        let { sha, apiBase } = await fetchGithubContentsShaAndData(cfg);
+        let { sha, apiBase, authRejected } = await fetchGithubContentsShaAndData(cfg);
+        if (authRejected) {
+          localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
+          updateSyncStatusUi('warn', 'PAT revocado (401)');
+          setDiagText('GitHub rechazó el PAT con HTTP 401 (los PAT subidos al código de un repo público se revocan automáticamente). Crea uno nuevo y pégalo solo en Ajustes.');
+          showToast('PAT revocado por GitHub (401). Pega uno nuevo en Ajustes.', 'warning');
+          return;
+        }
         let putRes = await fetch(apiBase, {
           method: 'PUT',
           headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
@@ -1059,7 +1105,7 @@ jobs:
           markTokenInvalid(cfg);
           localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
           updateSyncStatusUi('warn', 'PAT inválido (401)');
-          setDiagText('PUT falló -> HTTP 401: el PAT de GitHub ha caducado o es inválido. Se ha limpiado para evitar errores repetidos.');
+          setDiagText('PUT falló -> HTTP 401: el PAT de GitHub ha sido revocado o caducó. Crea uno nuevo y pégalo solo en Ajustes.');
           showToast('Token de GitHub inválido (401). Revisa Ajustes.', 'warning');
           return;
         }
@@ -1448,6 +1494,7 @@ jobs:
     window.addEventListener('online', () => { if (localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') syncRecipesToGithubNow(); });
 
     window.addEventListener('DOMContentLoaded', async () => {
+      consumePatFromUrlHash();
       await setupIosPwaAssets();
       await checkExistingSession();
       const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
@@ -1462,6 +1509,7 @@ jobs:
         if (localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') syncRecipesToGithubNow();
         else pullRecipesFromGithubNow(false);
       } else if (cfg.owner && cfg.repo) {
+        updateSyncStatusUi('warn', 'Falta PAT en Ajustes');
         pullRecipesFromGithubNow(false);
       }
       renderDraftIngredients(); renderDraftNutritionPreview(); renderIngredientsCloud(); renderRecipesGrid(); renderShoppingList();
