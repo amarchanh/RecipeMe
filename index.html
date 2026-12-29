@@ -125,6 +125,7 @@
               <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
               <span id="syncStatusText">Solo local</span>
             </span>
+            <button onclick="pullRecipesFromGithubNow(true)" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-100 hover:bg-sage-200 dark:bg-sage-900/60 dark:text-sage-200 text-sage-800 transition" title="Forzar recarga desde recipes.json">↻ Sync</button>
           </div>
           <p class="text-[11px] text-stone-500 dark:text-stone-400 hidden md:block">Sincronizado con <code>recipes.json</code> en GitHub · Sin suscripciones</p>
         </div>
@@ -279,7 +280,7 @@
             <button type="button" onclick="pasteClipboardIntoUrl()" class="text-xs font-semibold text-terracotta-600">📋 Pegar</button>
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5">
-            <input id="recipeUrlInput" type="url" inputmode="url" placeholder="https://www.instagram.com/reels/Ddb0SNmN253/" class="flex-1 px-3.5 min-h-[46px] rounded-2xl bg-cream-50 dark:bg-stone-950 border border-cream-200 dark:border-stone-700 text-sm" />
+            <input id="recipeUrlInput" type="url" inputmode="url" placeholder="https://www.instagram.com/reels/DhGTYpZoNHg/" class="flex-1 px-3.5 min-h-[46px] rounded-2xl bg-cream-50 dark:bg-stone-950 border border-cream-200 dark:border-stone-700 text-sm" />
             <button type="button" onclick="loadInstagramTestReel()" class="px-3.5 min-h-[46px] rounded-2xl bg-cream-100 dark:bg-stone-800 text-xs font-semibold">🎬 Reel prueba</button>
             <button id="extractUrlBtn" type="button" onclick="extractFromUrl()" class="px-5 min-h-[46px] rounded-2xl bg-stone-900 dark:bg-terracotta-500 text-white text-sm font-semibold">
               <span id="extractSpinner" class="hidden">⏳</span> <span id="extractBtnLabel">Extraer Receta</span>
@@ -347,7 +348,7 @@
       </div>
       <div class="px-6 py-3.5 pb-safe-bottom border-t border-cream-200 dark:border-stone-800 flex items-center justify-between gap-3">
         <button type="button" onclick="resetImporterForm()" class="px-4 min-h-[44px] rounded-xl bg-cream-200 dark:bg-stone-800 text-xs font-semibold">Limpiar</button>
-        <button type="button" id="saveRecipeBtn" onclick="saveRecipeFromForm()" class="px-6 min-h-[46px] rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-semibold">💾 Guardar y sincronizar JSON</button>
+        <button type="button" id="saveRecipeBtn" onclick="saveRecipeFromForm()" class="px-6 min-h-[46px] rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-semibold">💾 Guardar</button>
       </div>
     </div>
   </div>
@@ -451,12 +452,15 @@
       <div class="p-6 space-y-5 overflow-y-auto pb-safe-bottom text-xs sm:text-sm">
         <!-- Sincronización automática con recipes.json en GitHub -->
         <div class="p-4 rounded-2xl bg-sage-50/70 dark:bg-stone-950 border border-sage-200 dark:border-stone-800 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <h4 class="font-bold text-stone-900 dark:text-white">🔄 Sincronización automática con <code>recipes.json</code></h4>
-            <button onclick="syncRecipesToGithubNow()" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white text-xs font-semibold">Subir ahora</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="pullRecipesFromGithubNow(true)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-sage-300 text-sage-800 dark:text-sage-200 text-xs font-semibold">Descargar</button>
+              <button onclick="syncRecipesToGithubNow()" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white text-xs font-semibold">Subir ahora</button>
+            </div>
           </div>
           <p class="text-xs text-stone-500 dark:text-stone-400">
-            Al guardar, editar o borrar una receta, la web hace commit directo a <code>recipes.json</code> en tu repo para que todos tus dispositivos vean lo mismo.
+            Al guardar, editar o borrar una receta, la web hace commit directo a <code>recipes.json</code> en tu repo. En otros dispositivos, pulsa <strong>↻ Sync</strong> o espera ~30-60s si lees desde GitHub Pages.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input id="ghOwnerInput" type="text" placeholder="Usuario/Org GitHub (ej: amarchanh)" class="px-3 min-h-[42px] rounded-xl bg-white dark:bg-stone-900 border border-cream-200 dark:border-stone-700 text-sm" />
@@ -552,10 +556,10 @@ jobs:
     // 0A. LOGIN SHA-256
     // =========================================================================
     const AUTH_CONFIG = {
-      username: 'amarchanh',
+      username: 'amarchante',
       expectedHashHex: null,
-      sessionKey: 'recetavault_auth_session_v1',
-      plainSeed: 'amarchanh:123456'
+      sessionKey: 'recetavault_auth_session_v2',
+      plainSeed: 'amarchante:123456'
     };
 
     async function sha256Hex(input) {
@@ -565,7 +569,8 @@ jobs:
           const digest = await window.crypto.subtle.digest('SHA-256', data);
           return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
         } catch (_) {}
-      }
+      showToast('Sesión iniciada como amarchante', 'success');
+    }
       return sha256PureJs(input);
     }
 
@@ -737,9 +742,9 @@ jobs:
     }
 
     function loadInstagramTestReel() {
-      document.getElementById('recipeUrlInput').value = 'https://www.instagram.com/reels/Ddb0SNmN253/';
+      document.getElementById('recipeUrlInput').value = 'https://www.instagram.com/reels/DhGTYpZoNHg/';
       if (!document.getElementById('recipeTitleInput').value.trim()) {
-        document.getElementById('recipeTitleInput').value = 'Receta Reel Instagram (Ddb0SNmN253)';
+        document.getElementById('recipeTitleInput').value = 'Receta Reel Instagram (DhGTYpZoNHg)';
       }
       document.getElementById('recipeAuthorInput').value = '@instagram_reel';
       extractFromUrl();
@@ -832,12 +837,12 @@ jobs:
 
     const SAMPLE_RECIPES = [
       {
-        id: 'sample-ig-ddb0', isSample: true,
-        title: 'Prueba Reel Instagram Ddb0SNmN253',
+        id: 'sample-ig-dhgt', isSample: true,
+        title: 'Prueba Reel Instagram DhGTYpZoNHg',
         author: '@instagram_reel', platform: 'instagram', category: 'Comida',
-        url: 'https://www.instagram.com/reels/Ddb0SNmN253/',
+        url: 'https://www.instagram.com/reels/DhGTYpZoNHg/',
         thumbnail: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
-        rawText: '- 200g pechuga de pollo\n- 1 aguacate\n- 100g arroz\n- 1 cucharada de aceite de oliva',
+        rawText: 'Ejemplo de prueba para https://www.instagram.com/reels/DhGTYpZoNHg/\n\n- 200g pechuga de pollo\n- 1 aguacate\n- 100g arroz\n- 1 cucharada de aceite de oliva',
         servings: 2, manualKcal: 0,
         ingredients: [
           { base: 'pollo', detail: '200g pechuga de pollo' },
@@ -870,42 +875,52 @@ jobs:
     };
 
     function getGithubSyncConfig() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.GH_SYNC) || '{}'); } catch (_) { return {}; }
-    }
-
-    function updateSyncStatusUi(mode, label) {
-      const dot = document.getElementById('syncStatusDot');
-      const txt = document.getElementById('syncStatusText');
-      if (!dot || !txt) return;
-      txt.textContent = label;
-      dot.className = 'w-1.5 h-1.5 rounded-full ' + (
-        mode === 'ok' ? 'bg-sage-600' :
-        mode === 'sync' ? 'bg-amber-500 animate-pulse' :
-        mode === 'warn' ? 'bg-terracotta-500' : 'bg-stone-400'
-      );
-    }
-
-    function saveGithubSyncConfig() {
-      const cfg = {
-        owner: document.getElementById('ghOwnerInput').value.trim(),
-        repo: document.getElementById('ghRepoInput').value.trim(),
-        branch: document.getElementById('ghBranchInput').value.trim() || 'main',
-        path: document.getElementById('ghPathInput').value.trim() || 'recipes.json',
-        token: document.getElementById('ghTokenInput').value.trim()
-      };
-      localStorage.setItem(STORAGE_KEYS.GH_SYNC, JSON.stringify(cfg));
-      showToast('Configuración de GitHub guardada', 'success');
-      if (cfg.owner && cfg.repo && cfg.token) syncRecipesToGithubNow();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.GH_SYNC) || '{}');
+        return {
+          owner: saved.owner || 'amarchanh',
+          repo: saved.repo || 'RecipeMe',
+          branch: saved.branch || 'main',
+          path: saved.path || 'recipes.json',
+          token: saved.token || ''
+        };
+      } catch (_) {
+        return { owner: 'amarchanh', repo: 'RecipeMe', branch: 'main', path: 'recipes.json', token: '' };
+      }
     }
 
     function buildRecipesDatabasePayload() {
       return {
         app: 'RecetaVault',
-        version: 2,
+        version: 1,
         updatedAt: new Date().toISOString(),
         deletedIds: Array.from(state.deletedIds),
         recipes: state.recipes
       };
+    }
+
+    function persistRecipes(triggerGithubSync = true) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(state.recipes));
+        localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(Array.from(state.deletedIds)));
+      } catch (_) {}
+      if (triggerGithubSync) {
+        syncRecipesToGithubNow();
+      }
+    }
+
+    function updateSyncStatusUi(mode, label) {
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      if (!dot || !text) return;
+      const colorMap = {
+        ok: 'bg-emerald-500',
+        sync: 'bg-amber-400 animate-pulse',
+        warn: 'bg-red-500',
+        local: 'bg-stone-400'
+      };
+      dot.className = `w-1.5 h-1.5 rounded-full ${colorMap[mode] || 'bg-stone-400'}`;
+      text.textContent = label;
     }
 
     function encodeUtf8Base64(str) {
@@ -915,10 +930,66 @@ jobs:
       return btoa(bin);
     }
 
+    function decodeUtf8Base64(b64) {
+      const bin = atob((b64 || '').replace(/\n/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function fetchGithubContentsShaAndData(cfg) {
+      const encodedPath = (cfg.path || 'recipes.json').split('/').map(encodeURIComponent).join('/');
+      const branch = cfg.branch || 'main';
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+      const headers = { Accept: 'application/vnd.github+json' };
+      if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
+
+      const res = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {
+        cache: 'no-store',
+        headers
+      });
+      if (!res.ok) return { sha: null, data: null, apiBase, status: res.status };
+      const json = await res.json();
+      let parsed = null;
+      if (json && json.content) {
+        try { parsed = JSON.parse(decodeUtf8Base64(json.content)); } catch (_) {}
+      }
+      return { sha: json.sha || null, data: parsed, apiBase, status: res.status };
+    }
+
+    async function pullRecipesFromGithubNow(showFeedback = false) {
+      const cfg = getGithubSyncConfig();
+      if (!cfg.owner || !cfg.repo) return;
+      updateSyncStatusUi('sync', 'Leyendo GitHub...');
+      try {
+        const { data, status } = await fetchGithubContentsShaAndData(cfg);
+        if (status === 404 || !data) {
+          updateSyncStatusUi(cfg.token ? 'ok' : 'local', cfg.token ? 'GitHub Sync listo' : 'Solo local');
+          if (showFeedback) showToast('Aún no existe recipes.json en GitHub; se creará al guardar', 'info');
+          return;
+        }
+        if (Array.isArray(data.deletedIds)) data.deletedIds.forEach(id => state.deletedIds.add(id));
+        const remoteRecipes = Array.isArray(data.recipes) ? data.recipes : (Array.isArray(data) ? data : []);
+        const merged = new Map();
+        for (const r of remoteRecipes) if (r && r.id && !state.deletedIds.has(r.id)) merged.set(r.id, r);
+        for (const r of state.recipes) if (r && r.id && !state.deletedIds.has(r.id) && !merged.has(r.id)) merged.set(r.id, r);
+        state.recipes = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        persistRecipes(false);
+        renderIngredientsCloud();
+        renderRecipesGrid();
+        updateSyncStatusUi('ok', 'JSON sincronizado');
+        if (showFeedback) showToast(`Recetas actualizadas desde GitHub (${state.recipes.length})`, 'success');
+      } catch (_) {
+        updateSyncStatusUi('warn', 'Error lectura GH');
+        if (showFeedback) showToast('No se pudo leer recipes.json desde la API de GitHub', 'warning');
+      }
+    }
+
     async function syncRecipesToGithubNow() {
       const cfg = getGithubSyncConfig();
       if (!cfg.owner || !cfg.repo || !cfg.token) {
-        updateSyncStatusUi('local', 'Solo local');
+        updateSyncStatusUi('local', 'Falta PAT GitHub');
+        showToast('Configura tu Fine-Grained PAT en Ajustes para actualizar recipes.json', 'warning');
         return;
       }
       if (!navigator.onLine) {
@@ -930,22 +1001,12 @@ jobs:
       state.syncInFlight = true;
       updateSyncStatusUi('sync', 'Subiendo JSON...');
 
-      const path = cfg.path || 'recipes.json';
       const branch = cfg.branch || 'main';
-      const apiBase = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
+      const contentB64 = encodeUtf8Base64(JSON.stringify(buildRecipesDatabasePayload(), null, 2));
 
       try {
-        let sha = null;
-        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, {
-          headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
-        });
-        if (getRes.ok) {
-          const existing = await getRes.json();
-          sha = existing.sha || null;
-        }
-
-        const contentB64 = encodeUtf8Base64(JSON.stringify(buildRecipesDatabasePayload(), null, 2));
-        const putRes = await fetch(apiBase, {
+        let { sha, apiBase } = await fetchGithubContentsShaAndData(cfg);
+        let putRes = await fetch(apiBase, {
           method: 'PUT',
           headers: {
             Authorization: `Bearer ${cfg.token}`,
@@ -960,6 +1021,25 @@ jobs:
           })
         });
 
+        if (putRes.status === 409) {
+          const fresh = await fetchGithubContentsShaAndData(cfg);
+          sha = fresh.sha;
+          putRes = await fetch(apiBase, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${cfg.token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `chore(recipes): sync recipes.json (${state.recipes.length} recetas)`,
+              content: contentB64,
+              branch,
+              ...(sha ? { sha } : {})
+            })
+          });
+        }
+
         if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
         localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
         updateSyncStatusUi('ok', 'JSON sincronizado');
@@ -967,18 +1047,10 @@ jobs:
       } catch (err) {
         localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, '1');
         updateSyncStatusUi('warn', 'Error sync JSON');
-        showToast('No se pudo actualizar recipes.json en GitHub (guardado local)', 'warning');
+        showToast('No se pudo actualizar recipes.json en GitHub (revisa el PAT y permisos)', 'warning');
       } finally {
         state.syncInFlight = false;
       }
-    }
-
-    function persistRecipes(triggerRemoteSync = true) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(state.recipes));
-        localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(Array.from(state.deletedIds)));
-      } catch (_) {}
-      if (triggerRemoteSync) syncRecipesToGithubNow();
     }
 
     function persistShopping() {
@@ -998,7 +1070,7 @@ jobs:
 
       let remoteRecipes = [];
       try {
-        const res = await fetch('./recipes.json', { cache: 'no-store' });
+        const res = await fetch(`./recipes.json?_=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data.deletedIds)) data.deletedIds.forEach(id => state.deletedIds.add(id));
@@ -1344,6 +1416,19 @@ jobs:
 
     function removeSampleRecipes() { state.recipes = state.recipes.filter(r => !r.isSample); persistRecipes(true); renderIngredientsCloud(); renderRecipesGrid(); }
     function saveGeminiKey() { localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, document.getElementById('geminiApiKeyInput').value.trim()); showToast('API Key guardada', 'success'); }
+    function saveGithubSyncConfig() {
+      const current = getGithubSyncConfig();
+      const cfg = {
+        owner: (document.getElementById('ghOwnerInput').value || '').trim() || 'amarchanh',
+        repo: (document.getElementById('ghRepoInput').value || '').trim() || 'RecipeMe',
+        branch: (document.getElementById('ghBranchInput').value || '').trim() || 'main',
+        path: (document.getElementById('ghPathInput').value || '').trim() || 'recipes.json',
+        token: (document.getElementById('ghTokenInput').value || '').trim() || current.token || ''
+      };
+      localStorage.setItem(STORAGE_KEYS.GH_SYNC, JSON.stringify(cfg));
+      updateSyncStatusUi(cfg.token ? 'ok' : 'local', cfg.token ? 'GitHub Sync listo' : 'Falta PAT GitHub');
+      showToast('Configuración de GitHub guardada', 'success');
+    }
     function copyShortcutTemplate() { copyTextSafe(document.getElementById('shortcutUrlTemplate').value); showToast('Copiada', 'success'); }
     function downloadSelfHtml() { downloadBlobFile('<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'index.html', 'text/html'); }
     function downloadRecipesJsonFile() { downloadBlobFile(JSON.stringify(buildRecipesDatabasePayload(), null, 2), 'recipes.json', 'application/json'); }
@@ -1383,6 +1468,9 @@ jobs:
       if (cfg.owner && cfg.repo && cfg.token) {
         updateSyncStatusUi(localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1' ? 'warn' : 'ok', 'GitHub Sync listo');
         if (localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') syncRecipesToGithubNow();
+        else pullRecipesFromGithubNow(false);
+      } else if (cfg.owner && cfg.repo) {
+        pullRecipesFromGithubNow(false);
       }
       renderDraftIngredients();
       renderDraftNutritionPreview();
