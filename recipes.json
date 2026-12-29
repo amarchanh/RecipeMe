@@ -1,8 +1,10 @@
 {
   "app": "RecetaVault",
   "version": 1,
-  "updatedAt": "2026-12-29T16:29:09.495Z",
-  "deletedIds": [],
+  "updatedAt": "2026-12-29T16:29:19.682Z",
+  "deletedIds": [
+    "ig-dhgtypzonhg"
+  ],
   "recipes": [
     {
       "id": "rec-1798561136702",
@@ -23,21 +25,6 @@
         }
       ],
       "createdAt": 1798561136702
-    },
-    {
-      "id": "ig-dhgtypzonhg",
-      "isSample": false,
-      "title": "Receta Reel Instagram (DhGTYpZoNHg)",
-      "author": "@instagram_reel",
-      "platform": "instagram",
-      "category": "Comida",
-      "url": "https://www.instagram.com/reels/DhGTYpZoNHg/",
-      "thumbnail": "https://placehold.co/600x420/F8F3EA/C84828?text=Reel+DhGTYpZoNHg",
-      "rawText": "Reel importado desde https://www.instagram.com/reels/DhGTYpZoNHg/\n\nPega aquí la descripción o los comentarios con los ingredientes exactos del vídeo.",
-      "servings": 2,
-      "manualKcal": 0,
-      "ingredients": [],
-      "createdAt": 1767015780000
     },
     {
       "id": "sample-1",
