@@ -2045,7 +2045,66 @@ jobs:
       mobileTab: 'recipes', // 'recipes' | 'fridge'
       wakeLockSentinel: null,
       wakeLockActive: false,
+      autoDetectTimer: null
     };
+
+    function persistRecipes() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(state.recipes));
+      } catch (e) {}
+    }
+
+    function persistShopping() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SHOPPING, JSON.stringify(state.shoppingList));
+      } catch (e) {}
+    }
+
+    function switchMobileTab(tab) {
+      state.mobileTab = tab;
+      const fridgeAside = document.getElementById('fridgeViewSection');
+      const recipesSection = document.getElementById('recipesViewSection');
+      const mobTabRecipes = document.getElementById('mobTabRecipes');
+      const mobTabFridge = document.getElementById('mobTabFridge');
+
+      const isFridge = tab === 'fridge';
+      if (fridgeAside) {
+        fridgeAside.classList.toggle('hidden', !isFridge);
+        fridgeAside.classList.toggle('block', isFridge);
+      }
+      if (recipesSection) {
+        recipesSection.classList.toggle('hidden', isFridge);
+      }
+
+      if (mobTabRecipes) {
+        mobTabRecipes.className = !isFridge
+          ? 'flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-terracotta-600 dark:text-terracotta-400 font-semibold transition'
+          : 'flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-stone-500 dark:text-stone-400 font-medium transition';
+      }
+      if (mobTabFridge) {
+        mobTabFridge.className = isFridge
+          ? 'relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-terracotta-600 dark:text-terracotta-400 font-semibold transition'
+          : 'relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] text-stone-500 dark:text-stone-400 font-medium transition';
+      }
+    }
+
+    function checkIncomingSharedUrlParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const sharedUrl = params.get('url');
+        const sharedText = params.get('text');
+        if (sharedUrl || sharedText) {
+          openImporterSheet();
+          if (sharedUrl) document.getElementById('recipeUrlInput').value = sharedUrl;
+          if (sharedText) {
+            document.getElementById('rawTextInput').value = sharedText;
+            runIngredientDetection(false);
+          }
+          if (sharedUrl) extractFromUrl();
+        }
+      } catch (e) {}
+    }
+
     async function initApp() {
       try {
         // Configurar PWA iPhone (icono 180x180, manifest, standalone)
@@ -2067,7 +2126,8 @@ jobs:
 
         if (rawRecipes) {
           try {
-            state.recipes = JSON.parse(rawRecipes);
+            const parsed = JSON.parse(rawRecipes);
+            state.recipes = Array.isArray(parsed) && parsed.length ? parsed : [...SAMPLE_RECIPES];
           } catch (e) {
             state.recipes = [...SAMPLE_RECIPES];
           }
@@ -2091,6 +2151,7 @@ jobs:
         renderIngredientsCloud();
         renderRecipesGrid();
         renderShoppingList();
+        switchMobileTab('recipes');
 
         // Comprobar si la app fue abierta desde un Atajo de iOS / Web Share Target (?url=... o ?text=...)
         checkIncomingSharedUrlParams();
